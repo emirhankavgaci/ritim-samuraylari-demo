@@ -24,7 +24,7 @@ Dağların arasındaki küçük bir dojoda ritim geleneğiyle yetişen genç bir
 
 ## Çalıştırma
 
-* **Canlı Demo:** *(GitHub Pages veya itch.io linkini buraya ekleyebilirsin)*
+* **Canlı Demo:** https://emirhankavgaci.itch.io/ritim-samuraylari
 * **Yerel Çalıştırma:** Depoyu indirip `index.html` dosyasını herhangi bir modern tarayıcıda açman yeterlidir. Ek kurulum veya sunucu gerektirmez.
 
 ## Teknik Yapı
