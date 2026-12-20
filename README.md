@@ -1,4 +1,4 @@
-# Ritim Samurayları (Prototip v1.0.1)
+# Ritim Samurayları (Prototip v1.1.0)
 
 Samurayların kılıçla değil dans ve ritimle düello yaptığı bir evrende geçen, kan ve fiziksel şiddet içermeyen 2D platformer ve ritim oyunu prototipi. Game jam için geliştirilen bu demo, tek bir HTML dosyası üzerinde hiçbir harici görsel veya ses dosyasına ihtiyaç duymadan tarayıcıda çalışır.
 
