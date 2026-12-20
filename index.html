@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Ritim Samurayları — v1.3.0</title>
+<title>Ritim Samurayları — v1.3.1</title>
 <style>
   :root {
     --bg-dark: #06050b;
@@ -203,7 +203,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>RİTİM SAMURAYLARI</span>
-      <span class="version-badge">v1.3.0</span>
+      <span class="version-badge">v1.3.1</span>
     </div>
     <nav class="scene-nav">
       <span class="nav-label">Bölüm Seç:</span>
@@ -533,7 +533,7 @@
       noise.start(time); noise.stop(time + dur);
     }
 
-    // Arka Plan Döngüleri: 'village' | 'crimson' (132 BPM) | 'blue' (86 BPM) | 'courtyard' (uzak savaş davulları)
+    // Arka Plan Döngüleri: 'village' | 'crimson' (132 BPM) | 'blue' (86 BPM) | 'courtyard'
     startLoop(mode) {
       if (this.loopMode === mode || !this.ctx) return;
       this.stopLoop();
@@ -570,7 +570,6 @@
           }
         } else if (mode === 'courtyard') {
           if (currentState !== STATE.COURTYARD) return;
-          // Kale içinden gelen uzak, derin savaş davulları
           if (s % 2 === 0) this.playTaiko(t, 0.32, 82);
           else this.playTaiko(t, 0.18, 68);
         }
@@ -898,22 +897,18 @@
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // Portal ışığı
     const g = ctx.createRadialGradient(0, -60, 8, 0, -60, 75);
     g.addColorStop(0, glowColor);
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(0, -60, 75, 0, Math.PI * 2); ctx.fill();
 
-    // İç enerji perdesi
     ctx.fillStyle = innerColor;
     ctx.fillRect(-34, -104, 68, 104);
 
-    // Torii direkleri
     ctx.fillStyle = '#1b111c';
     ctx.fillRect(-44, -112, 12, 112);
     ctx.fillRect(32, -112, 12, 112);
-    // Yatay kirişler
     ctx.fillRect(-54, -96, 108, 10);
     ctx.fillStyle = glowColor;
     ctx.beginPath();
@@ -1076,7 +1071,6 @@
     ctx.restore();
   }
 
-  // Elit Kale Muhafızı (Bölüm 2C Dış Avlu)
   function drawEliteSoldier(x, y, opts = {}) {
     const { bow = 0, stagger = 0 } = opts;
     ctx.save();
@@ -1087,7 +1081,6 @@
     ctx.fillStyle = '#b81d2a'; ctx.fillRect(-22, -62, 12, 12); ctx.fillRect(10, -62, 12, 12);
     ctx.fillStyle = '#f5b942'; ctx.fillRect(-16, -32, 32, 5);
     ctx.fillStyle = '#120a16'; ctx.fillRect(-10, -76, 20, 15);
-    // Kabuto boynuz
     ctx.fillStyle = '#f5b942';
     ctx.beginPath(); ctx.moveTo(-12, -78); ctx.lineTo(0, -72); ctx.lineTo(12, -78); ctx.lineTo(6, -86); ctx.lineTo(0, -76); ctx.lineTo(-6, -86); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#ff5268'; ctx.fillRect(-6, -69, 4, 3); ctx.fillRect(2, -69, 4, 3);
@@ -1262,7 +1255,6 @@
     ctx.lineTo(620, 290); ctx.lineTo(820, 365); ctx.lineTo(W, 320); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#0d0814'; ctx.fillRect(0, 410, W, H - 410);
 
-    // Kolyeyi tutan kahraman silueti
     drawHero(205, 415, { facing: 1, pose: 'kneel', glowNecklace: true });
 
     drawLantern(120, 68, Math.sin(globalTime * 1.6) * 0.08);
@@ -1712,7 +1704,6 @@
     }
     if (platformer.dialogue.active) { platformer.dialogue.timer -= dt; if (platformer.dialogue.timer <= 0) platformer.dialogue.active = false; }
 
-    // Sağ uçtaki parlak kavşak kemeri -> Bölüm 2: İki Işıklı Geçit!
     if (h.x >= platformer.worldW - 150 && !transition.active) {
       audio.stopAllMusic();
       startTransition(STATE.GATE_CHOICE);
@@ -1757,7 +1748,6 @@
     ctx.fillStyle = '#110d1b'; ctx.fillRect(0, platformer.groundY, platformer.worldW, H - platformer.groundY);
     ctx.fillStyle = '#2c203d'; ctx.fillRect(0, platformer.groundY, platformer.worldW, 4);
 
-    // Parlayan Kavşak Kemeri (Bölüm 2'ye Geçiş)
     drawToriiPortal(platformer.worldW - 110, platformer.groundY, 1.35, 'rgba(245, 185, 66, 0.72)', 'rgba(245, 185, 66, 0.2)');
 
     for (const g of platformer.guards) drawSamuraiGuard(g, 'crimson');
@@ -1797,12 +1787,12 @@
   }
 
   /* =========================================================================
-     8. YENİ (v1.3.0): BÖLÜM 2 — İKİ IŞIKLI GEÇİT & KALENİN DIŞ AVLUSU
+     8. BÖLÜM 2 (v1.3.1): İKİ IŞIKLI GEÇİT (KIZIL 1.2x / MAVİ 1.5x) & DIŞ AVLU
      ========================================================================= */
 
-  // --- STAGE 2A: GEÇİT SEÇİMİ (INTERACTIVE CROSSROADS) ---
+  // --- STAGE 2A: GEÇİT SEÇİMİ ---
   const gateChoice = {
-    selected: 'crimson' // 'crimson' | 'blue'
+    selected: 'crimson'
   };
 
   function resetGateChoice() {
@@ -1822,7 +1812,6 @@
     sky.addColorStop(0, '#0a0818'); sky.addColorStop(0.55, '#19122c'); sky.addColorStop(1, '#261733');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
-    // Uzak Kale Silueti (Orta üstte)
     drawCastleSilhouette(W / 2, 230, 0.72);
     updateAndDrawPetals(dt, '#e8d8ff', 0.4);
 
@@ -1844,7 +1833,7 @@
     ctx.fillStyle = '#ff6b78'; ctx.font = 'bold 22px Georgia, serif';
     ctx.fillText('KIZIL GEÇİT', 260, 174);
     ctx.fillStyle = '#f5b942'; ctx.font = 'bold 13px "Segoe UI", sans-serif';
-    ctx.fillText('HIZLI VE TEHLİKELİ  •  132 BPM', 260, 198);
+    ctx.fillText('HIZLI VE ZOR  •  132 BPM', 260, 198);
     ctx.fillStyle = '#ebdcdc'; ctx.font = '13.5px "Segoe UI", sans-serif';
     ctx.fillText('Kızıl gökyüzü, uçuşan kıvılcımlar ve', 260, 385);
     ctx.fillText('hızlı devriyelerle keskin bir parkur.', 260, 406);
@@ -1865,7 +1854,7 @@
     ctx.fillStyle = '#5ce1e6'; ctx.font = 'bold 22px Georgia, serif';
     ctx.fillText('MAVİ GEÇİT', 700, 174);
     ctx.fillStyle = '#f5b942'; ctx.font = 'bold 13px "Segoe UI", sans-serif';
-    ctx.fillText('YAVAŞ VE GÜVENLİ  •  86 BPM', 700, 198);
+    ctx.fillText('YAVAŞ VE SABIRLI  •  86 BPM', 700, 198);
     ctx.fillStyle = '#dcebf5'; ctx.font = '13.5px "Segoe UI", sans-serif';
     ctx.fillText('Sisli ay gölü, süzülen yapraklar ve', 700, 385);
     ctx.fillText('sabırlı, akışkan bir yolculuk.', 700, 406);
@@ -1880,57 +1869,107 @@
     ctx.restore();
   }
 
-  // --- STAGE 2B: SEÇİLEN GEÇİT PARKURU (PLATFORMER) ---
+  // --- STAGE 2B: SEÇİLEN GEÇİT PARKURU (v1.3.1 DENGELENMİŞ MEKANİKLER) ---
   const gatePath = {
-    worldW: 2500, groundY: 455, cameraX: 0,
+    worldW: 3000, groundY: 455, cameraX: 0,
     rhythmHP: 100, maxRhythmHP: 100, defeated: false, shakeTimer: 0,
     hero: { x: 100, y: 455, vx: 0, vy: 0, facing: 1, grounded: true, coyote: 0, jumpBuffer: 0, runPhase: 0, wobbleTimer: 0, invuln: 0 },
     mentor: { x: 45, y: 455, facing: 1 },
     platforms: [],
     guards: [],
-    floatingTexts: []
+    floatingTexts: [],
+    // Mavi Geçit'te oynanışı kesmeyen atmosferik köprü alıntısı
+    ambientQuote: { active: false, fired: false, text: '', alpha: 0, timer: 0 }
   };
+
+  // Platform üstü devriyeleri güvenli şekilde platform kenarlarına sabitleyen yardımcı
+  function addPlatformGuard(plat, speed, dir, phase) {
+    const pad = 22;
+    const minX = plat.x + pad;
+    const maxX = Math.max(minX + 10, plat.x + plat.w - pad);
+    gatePath.guards.push({
+      x: (minX + maxX) * 0.5,
+      y: plat.y,
+      minX,
+      maxX,
+      speed,
+      dir,
+      phase
+    });
+  }
 
   function resetGatePath() {
     gatePath.cameraX = 0; gatePath.rhythmHP = 100; gatePath.defeated = false; gatePath.shakeTimer = 0;
     Object.assign(gatePath.hero, { x: 100, y: gatePath.groundY, vx: 0, vy: 0, facing: 1, grounded: true, coyote: 0, jumpBuffer: 0, runPhase: 0, wobbleTimer: 0, invuln: 0 });
     gatePath.mentor.x = 45; gatePath.mentor.y = gatePath.groundY;
     gatePath.floatingTexts = [];
+    gatePath.ambientQuote = { active: false, fired: false, text: '', alpha: 0, timer: 0 };
+    gatePath.guards = [];
 
     if (chosenGate === 'crimson') {
-      // Hızlı, keskin, dar platformlar ve çevik devriyeler
+      // KIZIL GEÇİT: 1.2x uzunluk (3000px), yoğun, sıkı platformlar ve hızlı zemin + platform devriyeleri
+      gatePath.worldW = 3000;
       gatePath.platforms = [
-        { x: 340, y: 380, w: 115, h: 16 },
-        { x: 525, y: 318, w: 110, h: 16 },
-        { x: 720, y: 268, w: 115, h: 16 },
-        { x: 960, y: 355, w: 120, h: 16 },
-        { x: 1170, y: 295, w: 110, h: 16 },
-        { x: 1410, y: 365, w: 120, h: 16 },
-        { x: 1630, y: 300, w: 115, h: 16 },
-        { x: 1870, y: 360, w: 125, h: 16 }
+        { x: 310, y: 380, w: 120, h: 16 },
+        { x: 500, y: 320, w: 135, h: 16 }, // 1: platform devriyesi
+        { x: 710, y: 268, w: 115, h: 16 },
+        { x: 910, y: 355, w: 145, h: 16 }, // 3: platform devriyesi
+        { x: 1130, y: 295, w: 115, h: 16 },
+        { x: 1340, y: 365, w: 150, h: 16 }, // 5: platform devriyesi
+        { x: 1570, y: 300, w: 120, h: 16 },
+        { x: 1780, y: 360, w: 145, h: 16 }, // 7: platform devriyesi
+        { x: 2010, y: 298, w: 115, h: 16 },
+        { x: 2220, y: 365, w: 150, h: 16 }, // 9: platform devriyesi
+        { x: 2460, y: 310, w: 125, h: 16 }
       ];
-      gatePath.guards = [
-        { x: 480, y: 455, minX: 380, maxX: 690, speed: 125, dir: 1, phase: 0 },
-        { x: 1040, y: 455, minX: 880, maxX: 1220, speed: 135, dir: -1, phase: 1.4 },
-        { x: 1520, y: 455, minX: 1360, maxX: 1720, speed: 130, dir: 1, phase: 2.6 },
-        { x: 1960, y: 455, minX: 1820, maxX: 2150, speed: 140, dir: -1, phase: 3.8 }
-      ];
+
+      // Hızlı zemin devriyeleri
+      gatePath.guards.push(
+        { x: 460, y: 455, minX: 350, maxX: 650, speed: 132, dir: 1, phase: 0.0 },
+        { x: 980, y: 455, minX: 830, maxX: 1150, speed: 142, dir: -1, phase: 1.1 },
+        { x: 1480, y: 455, minX: 1320, maxX: 1660, speed: 138, dir: 1, phase: 2.3 },
+        { x: 1960, y: 455, minX: 1800, maxX: 2140, speed: 146, dir: -1, phase: 3.4 },
+        { x: 2520, y: 455, minX: 2360, maxX: 2710, speed: 142, dir: 1, phase: 4.2 }
+      );
+
+      // Platform üstü hızlı devriyeler (kenarlara sabitlenmiş)
+      addPlatformGuard(gatePath.platforms[1], 108, 1, 0.6);
+      addPlatformGuard(gatePath.platforms[3], 115, -1, 1.8);
+      addPlatformGuard(gatePath.platforms[5], 112, 1, 2.9);
+      addPlatformGuard(gatePath.platforms[7], 118, -1, 3.7);
+      addPlatformGuard(gatePath.platforms[9], 116, 1, 4.8);
+
       audio.startLoop('crimson');
     } else {
-      // Geniş, rahat göl iskeleleri ve sakin ritimli devriyeler
+      // MAVİ GEÇİT: 1.5x uzunluk (3750px), geniş iskeleler, sakin devriyeler + ortada açık ay ışıklı köprü
+      gatePath.worldW = 3750;
       gatePath.platforms = [
-        { x: 350, y: 382, w: 190, h: 16 },
-        { x: 640, y: 332, w: 195, h: 16 },
-        { x: 960, y: 375, w: 200, h: 16 },
-        { x: 1280, y: 325, w: 195, h: 16 },
-        { x: 1610, y: 372, w: 205, h: 16 },
-        { x: 1920, y: 335, w: 185, h: 16 }
+        { x: 340, y: 382, w: 195, h: 16 }, // 0: platform devriyesi
+        { x: 650, y: 332, w: 190, h: 16 },
+        { x: 960, y: 375, w: 205, h: 16 }, // 2: platform devriyesi
+        { x: 1290, y: 325, w: 185, h: 16 },
+        // 1650..2150 arası açık ay ışıklı göl köprüsü (sakin nefes alanı + ambient mentor sözü)
+        { x: 1700, y: 378, w: 420, h: 16, isBridge: true },
+        { x: 2260, y: 340, w: 200, h: 16 }, // 5: platform devriyesi
+        { x: 2580, y: 380, w: 195, h: 16 },
+        { x: 2890, y: 332, w: 210, h: 16 }, // 7: platform devriyesi
+        { x: 3220, y: 372, w: 190, h: 16 }
       ];
-      gatePath.guards = [
-        { x: 540, y: 455, minX: 430, maxX: 680, speed: 52, dir: 1, phase: 0.3 },
-        { x: 1180, y: 455, minX: 1040, maxX: 1340, speed: 56, dir: -1, phase: 1.9 },
-        { x: 1820, y: 455, minX: 1680, maxX: 1980, speed: 58, dir: 1, phase: 3.1 }
-      ];
+
+      // Sakin zemin devriyeleri (Bölüm 1 ile benzer veya biraz daha yavaş)
+      gatePath.guards.push(
+        { x: 540, y: 455, minX: 420, maxX: 690, speed: 52, dir: 1, phase: 0.2 },
+        { x: 1180, y: 455, minX: 1030, maxX: 1350, speed: 56, dir: -1, phase: 1.7 },
+        { x: 2450, y: 455, minX: 2300, maxX: 2630, speed: 54, dir: 1, phase: 2.9 },
+        { x: 3100, y: 455, minX: 2940, maxX: 3320, speed: 58, dir: -1, phase: 4.1 }
+      );
+
+      // Platform üstü sakin devriyeler (kenarlara sabitlenmiş, aralarda nefes boşlukları)
+      addPlatformGuard(gatePath.platforms[0], 48, 1, 0.8);
+      addPlatformGuard(gatePath.platforms[2], 52, -1, 2.1);
+      addPlatformGuard(gatePath.platforms[5], 50, 1, 3.3);
+      addPlatformGuard(gatePath.platforms[7], 54, -1, 4.6);
+
       audio.startLoop('blue');
     }
   }
@@ -1941,6 +1980,18 @@
       const ft = gatePath.floatingTexts[i]; ft.timer -= dt; ft.y -= 28 * dt;
       if (ft.timer <= 0) gatePath.floatingTexts.splice(i, 1);
     }
+
+    // Mavi Geçit'teki oynanışı kesmeyen atmosferik alıntı animasyonu
+    if (gatePath.ambientQuote.active) {
+      gatePath.ambientQuote.timer -= dt;
+      if (gatePath.ambientQuote.timer > 1.2) {
+        gatePath.ambientQuote.alpha = Math.min(1, gatePath.ambientQuote.alpha + dt * 1.4);
+      } else {
+        gatePath.ambientQuote.alpha = Math.max(0, gatePath.ambientQuote.alpha - dt * 0.9);
+      }
+      if (gatePath.ambientQuote.timer <= 0) gatePath.ambientQuote.active = false;
+    }
+
     if (gatePath.defeated) return;
 
     const h = gatePath.hero;
@@ -1970,6 +2021,17 @@
     if (h.y >= gatePath.groundY) { h.y = gatePath.groundY; h.vy = 0; h.grounded = true; }
     if (Math.abs(h.vx) > 20 && h.grounded) h.runPhase += dt * 13;
 
+    // Mavi Geçit orta köprüsüne gelindiğinde nazik ambient sözü tetikle
+    if (chosenGate === 'blue' && !gatePath.ambientQuote.fired && h.x >= 1730) {
+      gatePath.ambientQuote = {
+        active: true,
+        fired: true,
+        text: 'Eski Öğretmen: "Acele eden dalgayı yorar, bekleyen üstünden geçer."',
+        alpha: 0,
+        timer: 6.2
+      };
+    }
+
     const targetMx = h.x - h.facing * 68;
     gatePath.mentor.x += (targetMx - gatePath.mentor.x) * Math.min(1, dt * 4.5);
     gatePath.mentor.y += (h.y - gatePath.mentor.y) * Math.min(1, dt * 6);
@@ -1991,7 +2053,6 @@
       }
     }
 
-    // Dış Avlu kapısına ulaşıldı -> Stage 2C
     if (h.x >= gatePath.worldW - 140 && !transition.active) {
       audio.stopAllMusic();
       startTransition(STATE.COURTYARD);
@@ -2005,7 +2066,6 @@
     const shakeY = gatePath.shakeTimer > 0 ? (Math.random() - 0.5) * 8 : 0;
     ctx.save(); ctx.translate(Math.round(shakeX), Math.round(shakeY));
 
-    // Gökyüzü ve Atmosfer
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     if (isC) {
       sky.addColorStop(0, '#1f060c'); sky.addColorStop(0.55, '#59111d'); sky.addColorStop(1, '#9c2424');
@@ -2015,49 +2075,55 @@
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
     if (isC) {
-      // Çatlayan Kızıl Kaya Duvarları (Paralaks)
       ctx.fillStyle = '#290a10';
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 14; i++) {
         const rx = i * 210 - (camX * 0.25) % 210;
         ctx.beginPath(); ctx.moveTo(rx, 455); ctx.lineTo(rx + 45, 190 + (i % 3) * 30); ctx.lineTo(rx + 150, 220); ctx.lineTo(rx + 195, 455); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = 'rgba(255, 120, 60, 0.45)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(rx + 75, 250); ctx.lineTo(rx + 90, 310); ctx.lineTo(rx + 72, 375); ctx.stroke();
       }
     } else {
-      // Mavi Sisli Göl ve Suya Yansıyan Dolunay
       ctx.fillStyle = 'rgba(220, 245, 255, 0.9)';
-      ctx.beginPath(); ctx.arc(720 - camX * 0.04, 110, 40, 0, Math.PI * 2); ctx.fill();
-      // Göl yüzeyi
+      ctx.beginPath(); ctx.arc(720 - camX * 0.03, 110, 40, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(14, 34, 60, 0.85)';
       ctx.fillRect(0, 360, W, 95);
-      // Titreşen ay yansıması
       for (let r = 0; r < 6; r++) {
         const wy = 372 + r * 13;
         const ww = 66 - r * 7 + Math.sin(globalTime * 3 + r) * 6;
         ctx.fillStyle = `rgba(180, 235, 255, ${0.32 - r * 0.04})`;
-        ctx.fillRect((720 - camX * 0.04) - ww / 2, wy, ww, 4);
+        ctx.fillRect((720 - camX * 0.03) - ww / 2, wy, ww, 4);
       }
     }
 
-    drawCastleSilhouette(780 - camX * 0.08, 360, 0.95);
+    drawCastleSilhouette(780 - camX * 0.06, 360, 0.95);
 
     ctx.save(); ctx.translate(-Math.round(camX), 0);
 
-    // Platformlar
     for (const p of gatePath.platforms) {
-      ctx.fillStyle = isC ? '#45141c' : '#1b3552';
-      ctx.fillRect(p.x, p.y, p.w, p.h);
-      ctx.fillStyle = isC ? '#ff6b52' : '#5ce1e6';
-      ctx.fillRect(p.x, p.y, p.w, 3);
+      if (p.isBridge) {
+        // Ay ışıklı açık göl köprüsü (sütunlar ve korkuluk fenerleri)
+        ctx.fillStyle = '#142a42';
+        ctx.fillRect(p.x + 25, p.y + p.h, 12, gatePath.groundY - p.y);
+        ctx.fillRect(p.x + p.w - 37, p.y + p.h, 12, gatePath.groundY - p.y);
+        ctx.fillStyle = '#1f3e5e';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = '#8ef0f7';
+        ctx.fillRect(p.x, p.y, p.w, 3);
+        drawLantern(p.x + 28, p.y - 34, Math.sin(globalTime * 1.4) * 0.05, '#7de6ff', true);
+        drawLantern(p.x + p.w - 28, p.y - 34, Math.sin(globalTime * 1.4 + 1) * 0.05, '#7de6ff', true);
+      } else {
+        ctx.fillStyle = isC ? '#45141c' : '#1b3552';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = isC ? '#ff6b52' : '#5ce1e6';
+        ctx.fillRect(p.x, p.y, p.w, 3);
+      }
     }
 
-    // Zemin
     ctx.fillStyle = isC ? '#1c080d' : '#0c192b';
     ctx.fillRect(0, gatePath.groundY, gatePath.worldW, H - gatePath.groundY);
     ctx.fillStyle = isC ? '#7d1b28' : '#2f658a';
     ctx.fillRect(0, gatePath.groundY, gatePath.worldW, 4);
 
-    // Dış Avlu Giriş Kemeri
     drawToriiPortal(gatePath.worldW - 105, gatePath.groundY, 1.35,
       isC ? 'rgba(255, 95, 75, 0.78)' : 'rgba(92, 225, 230, 0.78)',
       isC ? 'rgba(255, 95, 75, 0.22)' : 'rgba(92, 225, 230, 0.22)');
@@ -2075,9 +2141,23 @@
     }
     ctx.restore();
 
-    // Parçacıklar: Kızıl'da yükselen kıvılcımlar, Mavi'de süzülen yapraklar
     if (isC) updateAndDrawPetals(dt, '#ff8e42', 0.85, 1.7, true);
     else updateAndDrawPetals(dt, '#9be8ff', 0.65, 0.7, false);
+
+    // Mavi Geçit'te oynanışı durdurmayan nazik atmosferik söz
+    if (gatePath.ambientQuote.active && gatePath.ambientQuote.alpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = gatePath.ambientQuote.alpha;
+      ctx.fillStyle = 'rgba(7, 17, 36, 0.78)';
+      ctx.strokeStyle = 'rgba(92, 225, 230, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(W / 2 - 295, 108, 590, 42, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dff8ff';
+      ctx.font = 'italic 15px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(gatePath.ambientQuote.text, W / 2, 134);
+      ctx.restore();
+    }
 
     // HUD
     ctx.fillStyle = 'rgba(10, 8, 18, 0.84)'; ctx.strokeStyle = isC ? 'rgba(255, 92, 108, 0.45)' : 'rgba(92, 225, 230, 0.45)'; ctx.lineWidth = 1.2;
@@ -2098,25 +2178,14 @@
     if (gatePath.defeated) drawDefeatOverlay('Ritmin Bozuldu', 'Geçidin temposunu yeniden yakala.');
   }
 
-  // --- STAGE 2C: KALENİN DIŞ AVLUSU (SEÇİM TEPKİSİ + 3 ELİT ASKER + İLK KURTARMA) ---
+  // --- STAGE 2C: KALENİN DIŞ AVLUSU ---
   const courtyard = {
-    phase: 'INTRO_DIALOG', // INTRO_DIALOG -> DODGE -> RESCUE -> OUTRO_DIALOG
-    dialogIdx: 0,
-    groundY: 448,
+    phase: 'INTRO_DIALOG', dialogIdx: 0, groundY: 448,
     hero: { x: 210, y: 448, vx: 0, vy: 0, facing: 1, grounded: true, jumpBuffer: 0, runPhase: 0, invuln: 0 },
     mentor: { x: 120, y: 448, flourish: 0 },
-    elites: [
-      { x: 700, stagger: 0, retreat: false },
-      { x: 775, stagger: 0, retreat: false },
-      { x: 850, stagger: 0, retreat: false }
-    ],
-    waves: [],
-    waveCount: 0,
-    waveTimer: 0,
-    rescueTimer: 0,
-    goldRingRadius: 0,
-    bannerText: '',
-    bannerTimer: 0
+    elites: [{ x: 700, stagger: 0 }, { x: 775, stagger: 0 }, { x: 850, stagger: 0 }],
+    waves: [], waveCount: 0, waveTimer: 0, rescueTimer: 0, goldRingRadius: 0,
+    bannerText: '', bannerTimer: 0
   };
 
   function getCourtyardIntroLines() {
@@ -2135,21 +2204,13 @@
   ];
 
   function resetCourtyard() {
-    audio.stopAllMusic();
-    audio.startLoop('courtyard'); // Uzak kale savaş davulları
-    resetDialogTimer();
-    courtyard.phase = 'INTRO_DIALOG';
-    courtyard.dialogIdx = 0;
+    audio.stopAllMusic(); audio.startLoop('courtyard'); resetDialogTimer();
+    courtyard.phase = 'INTRO_DIALOG'; courtyard.dialogIdx = 0;
     Object.assign(courtyard.hero, { x: 220, y: courtyard.groundY, vx: 0, vy: 0, facing: 1, grounded: true, jumpBuffer: 0, runPhase: 0, invuln: 0 });
     courtyard.mentor = { x: 125, y: courtyard.groundY, flourish: 0 };
-    courtyard.elites = [{ x: 700, stagger: 0, retreat: false }, { x: 775, stagger: 0, retreat: false }, { x: 850, stagger: 0, retreat: false }];
-    courtyard.waves = [];
-    courtyard.waveCount = 0;
-    courtyard.waveTimer = 0.6;
-    courtyard.rescueTimer = 0;
-    courtyard.goldRingRadius = 0;
-    courtyard.bannerText = '';
-    courtyard.bannerTimer = 0;
+    courtyard.elites = [{ x: 700, stagger: 0 }, { x: 775, stagger: 0 }, { x: 850, stagger: 0 }];
+    courtyard.waves = []; courtyard.waveCount = 0; courtyard.waveTimer = 0.6;
+    courtyard.rescueTimer = 0; courtyard.goldRingRadius = 0; courtyard.bannerText = ''; courtyard.bannerTimer = 0;
     updateTouchUI();
   }
 
@@ -2195,90 +2256,60 @@
       if (Math.abs(h.vx) > 20 && h.grounded) h.runPhase += dt * 13;
       if (h.invuln > 0) h.invuln -= dt;
 
-      // Dalga üretimi: 2 atlanabilir dalga, ardından 3. kaçınılmaz çift dalga (kurtarma tetikler)
       courtyard.waveTimer -= dt;
       if (courtyard.waveTimer <= 0 && courtyard.waveCount < 3) {
         courtyard.waveCount++;
         if (courtyard.waveCount <= 2) {
           courtyard.waves.push({ x: 680, y: courtyard.groundY - 22, h: 36, speed: 340, isDouble: false });
-          audio.playSFX('shockwave');
-          courtyard.waveTimer = 2.0;
+          audio.playSFX('shockwave'); courtyard.waveTimer = 2.0;
         } else {
-          // 3. kaçınılmaz dev çift dalga
           courtyard.waves.push({ x: 680, y: courtyard.groundY - 60, h: 120, speed: 310, isDouble: true });
-          audio.playSFX('door_blast');
-          courtyard.waveTimer = 99;
+          audio.playSFX('door_blast'); courtyard.waveTimer = 99;
         }
       }
 
       for (let i = courtyard.waves.length - 1; i >= 0; i--) {
         const w = courtyard.waves[i];
         w.x -= w.speed * dt;
-        // 3. dev dalga kahramana yaklaştığında Eski Öğretmen öne fırlar!
         if (w.isDouble && w.x <= h.x + 110) {
-          courtyard.phase = 'RESCUE';
-          courtyard.rescueTimer = 0;
-          courtyard.goldRingRadius = 10;
-          courtyard.mentor.flourish = 1.0;
-          courtyard.waves = [];
-          courtyard.bannerText = 'BOŞLUĞU GÖR!';
-          courtyard.bannerTimer = 2.0;
-          audio.playSFX('duet_flourish');
-          updateTouchUI();
-          return;
+          courtyard.phase = 'RESCUE'; courtyard.rescueTimer = 0; courtyard.goldRingRadius = 10;
+          courtyard.mentor.flourish = 1.0; courtyard.waves = [];
+          courtyard.bannerText = 'BOŞLUĞU GÖR!'; courtyard.bannerTimer = 2.0;
+          audio.playSFX('duet_flourish'); updateTouchUI(); return;
         }
-        // Normal dalga çarpışması (hafif geri iter)
         if (!w.isDouble && h.invuln <= 0 && Math.abs(h.x - w.x) < 22 && h.y > courtyard.groundY - 38) {
-          h.invuln = 0.8; h.vx = -220; h.vy = -220;
-          audio.playSFX('rhythm_clash');
+          h.invuln = 0.8; h.vx = -220; h.vy = -220; audio.playSFX('rhythm_clash');
         }
         if (w.x < -60) courtyard.waves.splice(i, 1);
       }
     } else if (courtyard.phase === 'RESCUE') {
       courtyard.rescueTimer += dt;
-      // Öğretmen kahramanla askerlerin arasına atlar
       const targetMx = Math.min(540, courtyard.hero.x + 95);
       courtyard.mentor.x += (targetMx - courtyard.mentor.x) * Math.min(1, dt * 10);
       courtyard.mentor.flourish = Math.max(0, 1 - courtyard.rescueTimer * 0.45);
       courtyard.goldRingRadius += dt * 420;
-
-      // Elit askerler dengelerini kaybedip saygıyla geri çekilir (şiddet yok)
       for (const e of courtyard.elites) {
-        if (courtyard.rescueTimer > 0.35) {
-          e.stagger = Math.sin(courtyard.rescueTimer * 18) * 0.14;
-          e.x += dt * 155;
-        }
+        if (courtyard.rescueTimer > 0.35) { e.stagger = Math.sin(courtyard.rescueTimer * 18) * 0.14; e.x += dt * 155; }
       }
-
       if (courtyard.rescueTimer > 2.2) {
-        courtyard.phase = 'OUTRO_DIALOG';
-        courtyard.dialogIdx = 0;
-        resetDialogTimer();
+        courtyard.phase = 'OUTRO_DIALOG'; courtyard.dialogIdx = 0; resetDialogTimer();
       }
     }
   }
 
   function renderCourtyard() {
-    // Gece dış avlu gökyüzü
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, '#090714'); sky.addColorStop(0.65, '#1d1124'); sky.addColorStop(1, '#301422');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#181322'; ctx.fillRect(0, 210, W, 240);
+    for (let i = 0; i < 16; i++) ctx.fillRect(i * 64, 185, 36, 28);
 
-    // Taş kale surları ve siperler
-    ctx.fillStyle = '#181322';
-    ctx.fillRect(0, 210, W, 240);
-    for (let i = 0; i < 16; i++) {
-      ctx.fillRect(i * 64, 185, 36, 28);
-    }
-
-    // Surların üstünden izleyen karanlık gölge siluetler
     ctx.fillStyle = '#09070f';
     for (const sx of [145, 338, 530, 722, 850]) {
       ctx.fillRect(sx - 9, 152, 18, 34);
       ctx.beginPath(); ctx.moveTo(sx - 16, 154); ctx.lineTo(sx + 16, 154); ctx.lineTo(sx, 142); ctx.closePath(); ctx.fill();
     }
 
-    // Rüzgarda dalgalanan siyah-kırmızı bayraklar
     for (const bx of [90, 290, 490, 690, 860]) {
       const sw = Math.sin(globalTime * 2.5 + bx) * 6;
       ctx.fillStyle = '#120a14';
@@ -2287,18 +2318,14 @@
       ctx.beginPath(); ctx.moveTo(bx + 8, 210); ctx.lineTo(bx + 26, 210); ctx.lineTo(bx + 22 + sw, 325); ctx.lineTo(bx + 12 + sw, 325); ctx.closePath(); ctx.fill();
     }
 
-    // Taş avlu zemini
     ctx.fillStyle = '#14101d'; ctx.fillRect(0, courtyard.groundY, W, H - courtyard.groundY);
     ctx.fillStyle = '#472a3b'; ctx.fillRect(0, courtyard.groundY, W, 3);
 
-    // Altın kurtarma halkası
     if (courtyard.phase === 'RESCUE' && courtyard.goldRingRadius < 520) {
-      ctx.strokeStyle = `rgba(255, 220, 95, ${Math.max(0, 1 - courtyard.goldRingRadius / 520)})`;
-      ctx.lineWidth = 6;
+      ctx.strokeStyle = `rgba(255, 220, 95, ${Math.max(0, 1 - courtyard.goldRingRadius / 520)})`; ctx.lineWidth = 6;
       ctx.beginPath(); ctx.arc(courtyard.mentor.x, courtyard.groundY - 40, courtyard.goldRingRadius, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // Ritim dalgaları
     for (const w of courtyard.waves) {
       ctx.save();
       ctx.fillStyle = w.isDouble ? 'rgba(255, 50, 75, 0.78)' : 'rgba(255, 85, 95, 0.85)';
@@ -2307,28 +2334,22 @@
       ctx.restore();
     }
 
-    // Karakterler
     const h = courtyard.hero;
     let hPose = !h.grounded ? 'jump' : (Math.abs(h.vx) > 20 ? 'run' : 'idle');
     drawHero(h.x, h.y, { facing: h.facing, pose: hPose, runPhase: h.runPhase });
     drawMentor(courtyard.mentor.x, courtyard.mentor.y, { facing: 1, flourish: courtyard.mentor.flourish });
-
-    for (const e of courtyard.elites) {
-      if (e.x < W + 70) drawEliteSoldier(e.x, courtyard.groundY, { stagger: e.stagger });
-    }
+    for (const e of courtyard.elites) { if (e.x < W + 70) drawEliteSoldier(e.x, courtyard.groundY, { stagger: e.stagger }); }
 
     if (courtyard.bannerTimer > 0) {
       ctx.save();
       ctx.fillStyle = 'rgba(18, 10, 24, 0.9)'; ctx.strokeStyle = '#ffd666'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(W / 2 - 260, 48, 520, 44, 10); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffd666'; ctx.font = 'bold 16px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(courtyard.bannerText, W / 2, 76);
-      ctx.restore();
+      ctx.fillText(courtyard.bannerText, W / 2, 76); ctx.restore();
     }
 
     if (courtyard.phase === 'INTRO_DIALOG') {
-      const lines = getCourtyardIntroLines();
-      const line = lines[courtyard.dialogIdx];
+      const lines = getCourtyardIntroLines(); const line = lines[courtyard.dialogIdx];
       if (line) drawDialogueBox(line.speaker, line.text, line.minHold);
     } else if (courtyard.phase === 'OUTRO_DIALOG') {
       const line = courtyardOutroLines[courtyard.dialogIdx];
