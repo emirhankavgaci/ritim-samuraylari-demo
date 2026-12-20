@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Ritim Samurayları — Bölüm 1 Demosu (v1.4.2)</title>
+<title>Ritim Samurayları — Bölüm 1 Demosu (v1.4.3)</title>
 <style>
   :root {
     --bg-dark: #06050b;
@@ -203,7 +203,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>RİTİM SAMURAYLARI</span>
-      <span class="version-badge">v1.4.2</span>
+      <span class="version-badge">v1.4.3</span>
     </div>
     <nav class="scene-nav">
       <span class="nav-label">Bölüm Seç:</span>
@@ -254,9 +254,7 @@
 (() => {
   'use strict';
 
-  /* =========================================================================
-     1. CANVAS & YÜKSEK DPI KURULUMU
-     ========================================================================= */
+  // --- Canvas & State ---
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const W = 960;
@@ -293,7 +291,6 @@
   let lastFrameTime = performance.now();
   let chosenGate = 'crimson'; // 'crimson' | 'blue'
 
-  // Seçici okuma kilidi sayacı
   let dialogElapsed = 0;
   function resetDialogTimer() { dialogElapsed = 0; }
   function isDialogUnlocked(minHold = 0.25) { return dialogElapsed >= minHold; }
@@ -305,9 +302,7 @@
     targetState: null
   };
 
-  /* =========================================================================
-     2. WEB AUDIO API MÜZİK VE SES MOTORU (%100 Telifsiz, Prosedürel)
-     ========================================================================= */
+  // --- Audio Engine ---
   class AudioEngine {
     constructor() {
       this.ctx = null;
@@ -317,7 +312,6 @@
       this.muted = false;
       this.unlocked = false;
 
-      // Japon Hirajoshi Pentatonik (D)
       this.notes = {
         D2: 73.42, G2: 98.00, A2: 110.00, Bb2: 116.54,
         D3: 146.83, Eb3: 155.56, G3: 196.00, A3: 220.00, Bb3: 233.08,
@@ -325,32 +319,27 @@
         D5: 587.33, Eb5: 622.25, G5: 783.99, A5: 880.00
       };
 
-      // Yo Pentatonik (D Major Pentatonic)
       this.yoNotes = {
         D3: 146.83, E3: 164.81, G3: 196.00, A3: 220.00, B3: 246.94,
         D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
         D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880.00
       };
 
-      // Prolog Isınma Melodisi (96 BPM)
       this.dojoMelody = [
         'D5', 'E5', 'Fs5', 'A5', 'Fs5', 'E5', 'D5', 'B4',
         'A4', 'B4', 'D5', 'E5', 'D5', null, 'A4', 'B4'
       ];
 
-      // Kızıl Geçit Hızlı Melodisi (132 BPM)
       this.crimsonMelody = [
         'D4', 'Eb4', 'G4', 'A4', 'Bb4', 'A4', 'G4', 'Eb4',
         'D4', 'A4', 'G4', 'Eb4', 'D4', null, 'A3', 'Bb3'
       ];
 
-      // Mavi Geçit Sakin Göl Melodisi (86 BPM)
       this.blueMelody = [
         'A4', null, 'G4', 'E4', 'D4', null, 'E4', 'G4',
         'A4', 'B4', 'D5', null, 'B4', 'A4', 'G4', null
       ];
 
-      // Maskeli Bekçi Tören Melodisi (108 BPM)
       this.gateMelody = [
         'D5', 'B4', 'A4', 'G4', 'A4', 'B4', 'D5', 'E5',
         'G5', 'E5', 'D5', 'B4', 'A4', 'G4', 'A4', null,
@@ -358,13 +347,11 @@
         'D5', 'E5', 'G5', 'E5', 'D5', null, 'A4', 'B4'
       ];
 
-      // Bölüm 4: Kale İçi Koridor Gergin Koto Motifi (118 BPM)
       this.corridorMelody = [
         'D4', null, 'Eb4', null, 'G4', 'A4', null, 'Eb4',
         'D4', null, 'A3', 'Bb3', 'D4', null, null, 'A4'
       ];
 
-      // Köydeki Huzurlu Melodi -> Büyük Salondaki Karanlık Marş Motifi
       this.mentorMelody = [
         'D5', 'Eb5', 'D5', 'A4', 'G4', 'A4', 'Bb4', 'A4',
         'G4', 'Eb4', 'D4', null, 'A4', 'Bb4', 'A4', 'G4'
@@ -541,7 +528,6 @@
       noise.start(time); noise.stop(time + dur);
     }
 
-    // Arka Plan Döngüleri: 'village' | 'crimson' (132 BPM) | 'blue' (86 BPM) | 'courtyard' | 'corridor' (118 BPM)
     startLoop(mode) {
       if (this.loopMode === mode || !this.ctx) return;
       this.stopLoop();
@@ -705,9 +691,7 @@
 
   const audio = new AudioEngine();
 
-  /* =========================================================================
-     3. GİRDİ (KLAVYE, FARE, DOKUNMATİK)
-     ========================================================================= */
+  // --- Input ---
   const keys = {};
   const touchState = { left: false, right: false, jump: false };
 
@@ -722,7 +706,6 @@
     keys[e.code] = true;
     if (isRepeat) return;
 
-    // Yenilgi ekranlarında hızlı yeniden başlatma
     if (e.code === 'KeyR' || e.code === 'Enter' || e.code === 'Space') {
       if (currentState === STATE.PLATFORM && platformer.defeated) { resetPlatformer(); return; }
       if (currentState === STATE.GATE_PATH && gatePath.defeated) { resetGatePath(); return; }
@@ -732,14 +715,12 @@
       if (currentState === STATE.DUEL && duel.failed) { startDuel(); return; }
     }
 
-    // Bölüm 2A: İki Işıklı Geçit Seçimi
     if (currentState === STATE.GATE_CHOICE) {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') { gateChoice.selected = 'crimson'; audio.playSFX('hit_good'); return; }
       if (e.code === 'ArrowRight' || e.code === 'KeyD') { gateChoice.selected = 'blue'; audio.playSFX('hit_good'); return; }
       if (e.code === 'Space' || e.code === 'Enter') { confirmGateChoice(gateChoice.selected); return; }
     }
 
-    // Zıplama buffer'ı
     if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
       if (currentState === STATE.PLATFORM && !platformer.defeated) platformer.hero.jumpBuffer = 0.14;
       else if (currentState === STATE.GATE_PATH && !gatePath.defeated) gatePath.hero.jumpBuffer = 0.14;
@@ -748,7 +729,6 @@
       else if (currentState === STATE.PROLOG && prolog.phase === 'MOVE') prolog.hero.jumpBuffer = 0.14;
     }
 
-    // Diyalog / Sahne İlerletme
     if (e.code === 'Space' || e.code === 'Enter') {
       if (currentState === STATE.TITLE) { startGameFlow(); return; }
       if (currentState === STATE.PROLOG && (prolog.phase === 'WORLD_RULE' || prolog.phase === 'INTRO_DIALOG' || prolog.phase === 'NIGHT')) {
@@ -767,7 +747,6 @@
       if (currentState === STATE.BETRAYAL) { advanceBetrayal(); return; }
     }
 
-    // 4 Şerit Ritim Girdisi (WASD veya Ok Tuşları)
     const laneMap = {
       ArrowLeft: 0, KeyA: 0,
       ArrowDown: 1, KeyS: 1,
@@ -782,6 +761,14 @@
   });
 
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  function releaseAllInputs() {
+    for (const k in keys) keys[k] = false;
+    touchState.left = false; touchState.right = false; touchState.jump = false;
+    document.querySelectorAll('.touch-btn.pressed').forEach(b => b.classList.remove('pressed'));
+  }
+  window.addEventListener('blur', releaseAllInputs);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllInputs(); });
 
   canvas.addEventListener('mousemove', (e) => {
     if (currentState !== STATE.GATE_CHOICE) return;
@@ -883,9 +870,7 @@
     tr.classList.toggle('auto-touch', isRhythm);
   }
 
-  /* =========================================================================
-     4. ORTAK ÇİZİM YARDIMCILARI & KARAKTERLER
-     ========================================================================= */
+  // --- Shared Rendering ---
   const LANE_X = [360, 440, 520, 600];
   const LANE_COLORS = ['#ff5c8a', '#5ce1e6', '#72ef7b', '#f5b942'];
   const LANE_SYMBOLS = ['←', '↓', '↑', '→'];
@@ -1096,7 +1081,6 @@
     ctx.restore();
   }
 
-  // Kale İçi Özel Gardiyanlar (v1.4.0 — Altın Hilalli Kabuto Miğferli Sıçrayan ve Darbe Gardiyanları)
   function drawCastleGuardian(g) {
     ctx.save();
     ctx.translate(Math.round(g.x), Math.round(g.y));
@@ -1105,7 +1089,6 @@
     const isTelegraph = g.telegraph > 0;
     const crouchY = (isLeaper && isTelegraph) ? 9 : 0;
 
-    // Telegraf altın/kızıl uyarısı
     if (isTelegraph) {
       const r = 24 + Math.sin(globalTime * 28) * 6;
       ctx.strokeStyle = isLeaper ? 'rgba(245, 185, 66, 0.9)' : 'rgba(255, 72, 92, 0.9)';
@@ -1116,13 +1099,11 @@
     ctx.scale(g.dir, 1);
     ctx.translate(0, crouchY);
 
-    // Zırhlı bacaklar
     const walk = g.grounded ? Math.sin(globalTime * 9 + g.phase) * 5 : 0;
     ctx.fillStyle = '#120d1a';
     ctx.fillRect(-10 + walk * 0.4, -18, 9, 18);
     ctx.fillRect(2 - walk * 0.4, -18, 9, 18);
 
-    // Koyu lake samuray zırh gövdesi + altın şerit
     ctx.fillStyle = isLeaper ? '#1c1229' : '#26101b';
     ctx.beginPath();
     ctx.moveTo(-18, -14); ctx.lineTo(-15, -52); ctx.lineTo(15, -52); ctx.lineTo(18, -14);
@@ -1132,25 +1113,21 @@
     ctx.fillStyle = '#f5b942';
     ctx.fillRect(-15, -28, 30, 4);
 
-    // Baş + Altın Hilalli Kabuto Miğferi (Dışarıdaki hasır şapkalılardan açıkça farklı!)
     ctx.fillStyle = '#100a14';
     ctx.fillRect(-10, -68, 20, 16);
     ctx.fillStyle = '#2e2238';
     ctx.beginPath();
     ctx.moveTo(-15, -66); ctx.lineTo(15, -66); ctx.lineTo(11, -76); ctx.lineTo(-11, -76);
     ctx.closePath(); ctx.fill();
-    // Altın hilal süsü
     ctx.fillStyle = '#ffd666';
     ctx.beginPath();
     ctx.moveTo(-14, -77); ctx.lineTo(-4, -71); ctx.lineTo(4, -71); ctx.lineTo(14, -77);
     ctx.lineTo(8, -86); ctx.lineTo(0, -75); ctx.lineTo(-8, -86);
     ctx.closePath(); ctx.fill();
 
-    // Parlayan gözler
     ctx.fillStyle = isLeaper ? '#ffd666' : '#ff4d5e';
     ctx.fillRect(1, -61, 4, 3); ctx.fillRect(6, -61, 3, 3);
 
-    // Darbe gardiyanının ağır ritim asası (telegraphta yukarı kalkar)
     if (!isLeaper) {
       const lift = isTelegraph ? -16 : 0;
       ctx.fillStyle = '#3d2820';
@@ -1160,7 +1137,6 @@
       ctx.fillStyle = '#ff4d5e';
       ctx.beginPath(); ctx.arc(17.5, -68 + lift, 3.5, 0, Math.PI * 2); ctx.fill();
     } else {
-      // Sıçrayan gardiyan için kızıl ritim yelpazesi / kuşak ucu
       ctx.fillStyle = '#e03140';
       ctx.fillRect(-24, -44, 10, 4);
     }
@@ -1274,7 +1250,6 @@
     ctx.restore();
   }
 
-  // Oynanışı kesmeyen yarı saydam atmosferik replik şeridi
   function drawAmbientQuote(text, alpha, borderColor = 'rgba(245, 185, 66, 0.55)') {
     if (alpha <= 0.01) return;
     ctx.save();
@@ -1291,7 +1266,7 @@
     ctx.restore();
   }
 
-  function drawDialogueBox(speaker, text, minHold = 0.25) {
+  function drawDialogueBox(speaker, text, minHold = 0.25, hintText = 'Space / Enter ▸') {
     const bx = 66, by = H - 118, bw = W - 132, bh = 98;
     ctx.save();
     ctx.fillStyle = 'rgba(10, 8, 18, 0.92)';
@@ -1322,7 +1297,7 @@
       const blink = 0.55 + Math.sin(globalTime * 6) * 0.45;
       ctx.fillStyle = `rgba(245, 185, 66, ${blink.toFixed(2)})`;
       ctx.font = 'bold 12px "Segoe UI", sans-serif'; ctx.textAlign = 'right';
-      ctx.fillText('Space / Enter ▸', bx + bw - 18, by + bh - 11); ctx.textAlign = 'left';
+      ctx.fillText(hintText, bx + bw - 18, by + bh - 11); ctx.textAlign = 'left';
     }
     ctx.restore();
   }
@@ -1352,9 +1327,7 @@
     ctx.restore();
   }
 
-  /* =========================================================================
-     5. SAHNE 0: BAŞLANGIÇ (TITLE)
-     ========================================================================= */
+  // --- Scene: Title ---
   function renderTitle(dt) {
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, '#130b24'); sky.addColorStop(0.5, '#3b1530'); sky.addColorStop(1, '#7a252d');
@@ -1401,9 +1374,7 @@
     ctx.restore(); ctx.restore();
   }
 
-  /* =========================================================================
-     6. PROLOG: GÜN BATIMI DOJOSU, BASKIN & GECE SAHNESİ
-     ========================================================================= */
+  // --- Scene: Prologue ---
   const WARMUP_BPM = 96;
   const WARMUP_BEAT = 60 / WARMUP_BPM;
 
@@ -1708,18 +1679,23 @@
       const line = prologIntroLines[prolog.dialogIdx];
       if (line) drawDialogueBox(line.speaker, line.text, line.minHold);
     } else if (prolog.phase === 'MOVE') {
-      ctx.fillStyle = 'rgba(10, 8, 18, 0.78)'; ctx.beginPath(); ctx.roundRect(18, 16, 365, 42, 10); ctx.fill();
-      ctx.fillStyle = '#f5b942'; ctx.font = 'bold 13px "Segoe UI", sans-serif';
-      ctx.fillText('DOJO EĞİTİMİ: A/D ile yürü, W/Space ile zıpla ve mata ulaş.', 30, 42);
+      const hint = 'DOJO EĞİTİMİ: A/D ile yürü, W/Space ile zıpla ve mata ulaş.';
+      ctx.save();
+      ctx.font = 'bold 13px "Segoe UI", sans-serif';
+      const boxW = Math.ceil(ctx.measureText(hint).width) + 28;
+      ctx.fillStyle = 'rgba(10, 8, 18, 0.78)';
+      ctx.strokeStyle = 'rgba(245, 185, 66, 0.32)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(18, 16, boxW, 42, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f5b942'; ctx.textAlign = 'left';
+      ctx.fillText(hint, 32, 42);
+      ctx.restore();
     } else if (prolog.phase === 'NIGHT') {
       const line = prologNightLines[prolog.dialogIdx];
       if (line) drawDialogueBox(line.speaker, line.text, line.minHold);
     }
   }
 
-  /* =========================================================================
-     7. BÖLÜM 1: SİSLİ ORMAN VE KAPANMIŞ KÖY (PLATFORMER)
-     ========================================================================= */
+  // --- Scene: Ch1 Platformer ---
   const platformer = {
     worldW: 3200, groundY: 455, cameraX: 0,
     rhythmHP: 100, maxRhythmHP: 100, defeated: false, shakeTimer: 0,
@@ -1905,16 +1881,14 @@
     ctx.fillStyle = '#c82333'; ctx.fillRect(70, 73, Math.min(240, Math.round(240 * (h.x / (platformer.worldW - 150)))), 6);
 
     if (platformer.dialogue.active && !platformer.defeated) {
-      drawDialogueBox(platformer.dialogue.speaker, platformer.dialogue.text, platformer.dialogue.minHold);
+      drawDialogueBox(platformer.dialogue.speaker, platformer.dialogue.text, platformer.dialogue.minHold, 'Enter / Tıkla ▸');
     }
     ctx.restore();
 
     if (platformer.defeated) drawDefeatOverlay('Ritmin Bozuldu', 'Dengen dağıldı. Nefes al ve tempoyu yeniden yakala.');
   }
 
-  /* =========================================================================
-     8. BÖLÜM 2: İKİ IŞIKLI GEÇİT (v1.3.1/v1.3.2 DENGELİ) & DIŞ AVLU (6 DALGA)
-     ========================================================================= */
+  // --- Scene: Ch2 Gates & Courtyard ---
   const gateChoice = { selected: 'crimson' };
 
   function resetGateChoice() {
@@ -1978,7 +1952,6 @@
     ctx.restore();
   }
 
-  // --- BÖLÜM 2B: SEÇİLEN GEÇİT PARKURU (Kızıl 3000px 1.2x, Mavi 3750px 1.5x) ---
   const gatePath = {
     worldW: 3000, groundY: 455, cameraX: 0,
     rhythmHP: 100, maxRhythmHP: 100, defeated: false, shakeTimer: 0,
@@ -2010,14 +1983,12 @@
         { x: 2310, y: 302, w: 140, h: 16 },
         { x: 2560, y: 365, w: 135, h: 16 }
       ];
-      // 5 hızlı zemin devriyesi + 5 hızlı platform üstü devriye
       gatePath.guards = [
         { x: 470, y: 455, minX: 370, maxX: 670, speed: 128, dir: 1, phase: 0 },
         { x: 1090, y: 455, minX: 930, maxX: 1260, speed: 138, dir: -1, phase: 1.1 },
         { x: 1610, y: 455, minX: 1450, maxX: 1790, speed: 135, dir: 1, phase: 2.2 },
         { x: 2140, y: 455, minX: 1960, maxX: 2300, speed: 142, dir: -1, phase: 3.3 },
         { x: 2640, y: 455, minX: 2470, maxX: 2770, speed: 145, dir: 1, phase: 4.1 },
-        // Platform üstü hızlı devriyeler
         { x: 600, y: 318, minX: 556, maxX: 649, speed: 88, dir: 1, phase: 0.5 },
         { x: 1090, y: 356, minX: 1036, maxX: 1144, speed: 94, dir: -1, phase: 1.7 },
         { x: 1590, y: 365, minX: 1536, maxX: 1649, speed: 92, dir: 1, phase: 2.8 },
@@ -2036,19 +2007,16 @@
         { x: 660, y: 330, w: 195, h: 16 },
         { x: 990, y: 374, w: 205, h: 16 },
         { x: 1320, y: 326, w: 195, h: 16 },
-        // 1660..2020 arası: Fenerli açık göl köprüsü (manzara molası)
         { x: 2140, y: 374, w: 200, h: 16 },
         { x: 2470, y: 326, w: 195, h: 16 },
         { x: 2810, y: 372, w: 205, h: 16 },
         { x: 3150, y: 332, w: 195, h: 16 }
       ];
-      // 4 sakin zemin devriyesi + 4 sakin platform üstü devriye
       gatePath.guards = [
         { x: 560, y: 455, minX: 430, maxX: 700, speed: 54, dir: 1, phase: 0.3 },
         { x: 1200, y: 455, minX: 1050, maxX: 1380, speed: 58, dir: -1, phase: 1.8 },
         { x: 2340, y: 455, minX: 2180, maxX: 2520, speed: 60, dir: 1, phase: 2.9 },
         { x: 3040, y: 455, minX: 2880, maxX: 3240, speed: 62, dir: -1, phase: 4.1 },
-        // Platform üstü sakin devriyeler
         { x: 755, y: 330, minX: 678, maxX: 837, speed: 46, dir: 1, phase: 0.9 },
         { x: 1415, y: 326, minX: 1338, maxX: 1497, speed: 48, dir: -1, phase: 2.1 },
         { x: 2565, y: 326, minX: 2488, maxX: 2647, speed: 48, dir: 1, phase: 3.4 },
@@ -2146,7 +2114,6 @@
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
     if (isC) {
-      // Kale ile aynı paralaksta ufka kadar inen sağlam volkanik kaya zirvesi (havada durma illüzyonu yok!)
       const peakX = 780 - camX * 0.08;
       ctx.fillStyle = '#17070d';
       ctx.beginPath();
@@ -2163,7 +2130,6 @@
 
       drawCastleSilhouette(peakX, 298, 0.92);
 
-      // Ön paralaks çatlayan kızıl kayalar (kalenin önünden değil, alçak eteklerden akar)
       ctx.fillStyle = '#290a10';
       for (let i = 0; i < 12; i++) {
         const rx = i * 210 - (camX * 0.25) % 210;
@@ -2187,7 +2153,6 @@
 
     ctx.save(); ctx.translate(-Math.round(camX), 0);
 
-    // Mavi Geçit ortasındaki fenerli göl köprüsü (manzara molası)
     if (!isC) {
       ctx.fillStyle = '#18324d'; ctx.fillRect(1660, 434, 360, 22);
       ctx.fillStyle = '#3b739c'; ctx.fillRect(1660, 434, 360, 4);
@@ -2229,7 +2194,6 @@
     if (isC) updateAndDrawPetals(dt, '#ff8e42', 0.85, 1.7, true);
     else updateAndDrawPetals(dt, '#9be8ff', 0.65, 0.7, false);
 
-    // HUD
     ctx.fillStyle = 'rgba(10, 8, 18, 0.84)'; ctx.strokeStyle = isC ? 'rgba(255, 92, 108, 0.45)' : 'rgba(92, 225, 230, 0.45)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.roundRect(18, 16, 305, 74, 10); ctx.fill(); ctx.stroke();
     drawNecklaceIcon(44, 52, 1.05, Math.sin(globalTime * 4) * 0.4 + 0.5);
@@ -2252,9 +2216,8 @@
     if (gatePath.defeated) drawDefeatOverlay('Ritmin Bozuldu', 'Geçidin temposunu yeniden yakala.');
   }
 
-  // --- BÖLÜM 2C: KALENİN DIŞ AVLUSU (6 DALGALI 3 ELİT ASKER MÜCADELESİ + İLK KURTARMA) ---
   const courtyard = {
-    phase: 'INTRO_DIALOG', // INTRO_DIALOG -> DODGE -> RESCUE -> OUTRO_DIALOG
+    phase: 'INTRO_DIALOG', // INTRO_DIALOG | DODGE | RESCUE | OUTRO_DIALOG
     dialogIdx: 0, groundY: 448,
     rhythmHP: 100, defeated: false, shakeTimer: 0,
     hero: { x: 220, y: 448, vx: 0, vy: 0, facing: 1, grounded: true, jumpBuffer: 0, runPhase: 0, invuln: 0 },
@@ -2265,7 +2228,7 @@
       { x: 850, stagger: 0, telegraph: 0 }
     ],
     waves: [],
-    waveIndex: 0, // 0..6
+    waveIndex: 0,
     waveTimer: 0,
     telegraphTimer: 0,
     pendingWave: 0,
@@ -2352,7 +2315,7 @@
       courtyard.waves.push({ x: 1030, y: gy - 20, h: 36, speed: 365, isUltimate: false });
       audio.playSFX('shockwave');
     } else if (idx === 6) {
-      // 6. Dalga: Üçlü Ritim Dalgası -> Eski Öğretmen kurtarmasını tetikler!
+      // Final wave triggers mentor rescue
       courtyard.waves.push({ x: 680, y: gy - 68, h: 136, speed: 300, isUltimate: true });
       courtyard.bannerText = 'ÜÇLÜ RİTİM DALGASI!';
       courtyard.bannerTimer = 1.6;
@@ -2383,7 +2346,6 @@
       if (Math.abs(h.vx) > 20 && h.grounded) h.runPhase += dt * 13;
       if (h.invuln > 0) h.invuln -= dt;
 
-      // Telegraf ve 6 dalga zamanlayıcısı
       if (courtyard.telegraphTimer > 0) {
         courtyard.telegraphTimer -= dt;
         const tel = Math.max(0, courtyard.telegraphTimer / 0.45);
@@ -2497,7 +2459,6 @@
       ctx.font = 'bold 16px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
     }
 
-    // Dış Avlu HUD (Ritim Barı + Dalga X / 6)
     if (courtyard.phase === 'DODGE' || courtyard.phase === 'RESCUE') {
       ctx.fillStyle = 'rgba(10, 8, 18, 0.84)'; ctx.strokeStyle = 'rgba(245, 185, 66, 0.35)'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.roundRect(18, 16, 290, 62, 10); ctx.fill(); ctx.stroke();
@@ -2531,9 +2492,7 @@
     if (courtyard.defeated) drawDefeatOverlay('Ritmin Bozuldu', 'Elit askerlerin dalgalarından atlayıp yeniden dene.');
   }
 
-  /* =========================================================================
-     9. BÖLÜM 3: KALE KAPISI — MASKELİ BEKÇİ (108 BPM) -> KALE KORİDORU
-     ========================================================================= */
+  // --- Scene: Ch3 Gate Duel ---
   const GATE_BPM = 108;
   const GATE_BEAT = 60 / GATE_BPM;
   const GATE_TOTAL_BEATS = 84;
@@ -2692,7 +2651,6 @@
       const sway = Math.sin(globalTime * 2.2 + bx) * 5;
       ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx + 36, 0); ctx.lineTo(bx + 32 + sway, 190); ctx.lineTo(bx + 18 + sway, 170); ctx.lineTo(bx + 4 + sway, 190); ctx.closePath(); ctx.fill();
     }
-    // Arka plan askerleri için iki kademeli taş seki (zemin derinliği)
     ctx.fillStyle = '#1f1829'; ctx.fillRect(235, 384, W - 470, 44);
     ctx.fillStyle = phaseLevel === 2 ? '#6e2030' : '#45334d'; ctx.fillRect(235, 384, W - 470, 3);
     ctx.fillStyle = '#191423'; ctx.fillRect(150, 406, W - 300, 22);
@@ -2709,12 +2667,10 @@
       const isUpper = i >= 2 && i <= 6;
       const sy = isUpper ? 390 : 412;
       ctx.save(); ctx.translate(sx, sy);
-      // Ayak gölgesi ve zemine basan alt gövde
       ctx.fillStyle = 'rgba(5, 3, 10, 0.55)';
       ctx.beginPath(); ctx.ellipse(0, 1, 14, 3.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#120d1a';
       ctx.fillRect(-10, -14, 20, 14);
-      // Ritimle sallanan üst gövde ve şapka (ayaklar zeminde sabit)
       ctx.save(); ctx.translate(sway * 0.65, 0);
       ctx.fillRect(-11, -38, 22, 26);
       ctx.beginPath(); ctx.moveTo(-20, -38 + headDrop); ctx.lineTo(20, -38 + headDrop); ctx.lineTo(0, -50 + headDrop); ctx.closePath(); ctx.fill();
@@ -2807,15 +2763,12 @@
     if (gateDuel.failed) drawDefeatOverlay('Ritmin Bozuldu', 'Maskeli Bekçi\'nin tören temposunu yeniden yakala.');
   }
 
-  /* =========================================================================
-     9B. YENİ (v1.4.0): BÖLÜM 4 — KALE İÇİ KORİDOR (ÖZEL KALE GARDİYANLARI)
-     ========================================================================= */
+  // --- Scene: Ch4 Corridor ---
   const corridor = {
     worldW: 2800, groundY: 455, cameraX: 0,
     rhythmHP: 100, maxRhythmHP: 100, defeated: false, shakeTimer: 0,
     hero: { x: 100, y: 455, vx: 0, vy: 0, facing: 1, grounded: true, coyote: 0, jumpBuffer: 0, runPhase: 0, wobbleTimer: 0, invuln: 0 },
     mentor: { x: 45, y: 455, facing: 1 },
-    // Kırmızı korkuluklu üst ahşap balkonlar (darbe gardiyanlarının üstünden geçilebilir alternatif rotalar)
     platforms: [
       { x: 350, y: 368, w: 175, h: 16 },
       { x: 640, y: 310, w: 165, h: 16 },
@@ -2840,7 +2793,6 @@
     corridor.ambientQuote.fired = false;
     corridor.ambientQuote.timer = 0;
 
-    // 2 özel gardiyan tipi: 'leaper' (yaklaşınca sıçrar) ve 'stomp' (asayı vurup alçak ritim halkası yayar)
     corridor.guardians = [
       { type: 'leaper', x: 540, y: 455, baseY: 455, vy: 0, minX: 430, maxX: 690, speed: 95, dir: -1, grounded: true, telegraph: 0, cooldown: 0.6, phase: 0.2 },
       { type: 'stomp',  x: 1055, y: 455, baseY: 455, vy: 0, minX: 980, maxX: 1120, speed: 42, dir: -1, grounded: true, telegraph: 0, cooldown: 1.5, phase: 1.4 },
@@ -2902,7 +2854,6 @@
       corridor.ambientQuote.timer = 5.4;
     }
 
-    // Kale Gardiyanları Yapay Zeka & Çarpışma
     for (const g of corridor.guardians) {
       if (g.cooldown > 0) g.cooldown -= dt;
       const distX = Math.abs(h.x - g.x);
@@ -2918,12 +2869,10 @@
             audio.playSFX('guardian_leap');
           }
         } else {
-          // Devriye yürüyüşü
           g.x += g.dir * g.speed * dt;
           if (g.x <= g.minX) { g.x = g.minX; g.dir = 1; }
           if (g.x >= g.maxX) { g.x = g.maxX; g.dir = -1; }
 
-          // Oyuncu yaklaşınca çömelme telegrafı -> yüksek sıçrama (altından geçilebilir!)
           if (g.grounded && g.cooldown <= 0 && distX < 155 && distY < 75) {
             g.dir = h.x >= g.x ? 1 : -1;
             g.telegraph = 0.28;
@@ -2936,7 +2885,6 @@
           if (g.y >= g.baseY) { g.y = g.baseY; g.vy = 0; g.grounded = true; }
         }
       } else {
-        // Darbe Gardiyanı (stomp): Yavaş devriye + yakındayken asayı yere vurup iki yana alçak ritim halkası yayar
         if (g.telegraph > 0) {
           g.telegraph -= dt;
           if (g.telegraph <= 0) {
@@ -2957,7 +2905,6 @@
         }
       }
 
-      // Gardiyan gövde çarpışması
       if (h.invuln <= 0 && Math.abs(h.x - g.x) < 25 && Math.abs((h.y - 30) - (g.y - 34)) < 34) {
         corridor.rhythmHP = Math.max(0, corridor.rhythmHP - 25);
         h.invuln = 1.2; h.wobbleTimer = 0.3; h.vx = (h.x < g.x ? -1 : 1) * 260; h.vy = -245;
@@ -2967,7 +2914,6 @@
       }
     }
 
-    // Darbe gardiyanlarının alçak ritim halkaları (zıplanabilir)
     for (let i = corridor.shockRings.length - 1; i >= 0; i--) {
       const r = corridor.shockRings[i];
       r.x += r.vx * dt;
@@ -2984,7 +2930,6 @@
       if (r.life <= 0) corridor.shockRings.splice(i, 1);
     }
 
-    // Sağ uçtaki Büyük Salon çift kapıları -> Bölüm 5: Büyük Salon!
     if (h.x >= corridor.worldW - 140 && !transition.active) {
       audio.stopAllMusic();
       startTransition(STATE.DUEL_INTRO);
@@ -2997,23 +2942,19 @@
     const shakeY = corridor.shakeTimer > 0 ? (Math.random() - 0.5) * 8 : 0;
     ctx.save(); ctx.translate(Math.round(shakeX), Math.round(shakeY));
 
-    // İç mekan duvar arka planı (derin bordo-siyah kale koridoru)
     const wall = ctx.createLinearGradient(0, 0, 0, H);
     wall.addColorStop(0, '#0e0712'); wall.addColorStop(0.55, '#1d0e1d'); wall.addColorStop(1, '#26121c');
     ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H);
 
-    // Tavan kirişi
     ctx.fillStyle = '#0d060e'; ctx.fillRect(0, 0, W, 44);
     ctx.fillStyle = '#5c1a28'; ctx.fillRect(0, 42, W, 4);
 
     ctx.save(); ctx.translate(-Math.round(camX), 0);
 
-    // Shoji kağıt paravanları (arkadan geçen gölge siluetlerle), lake sütunlar ve altın şeritli bayraklar
     for (let x = 60; x < corridor.worldW - 240; x += 260) {
-      // Shoji paravan paneli
       ctx.fillStyle = 'rgba(235, 200, 155, 0.12)';
       ctx.fillRect(x + 36, 120, 188, 250);
-      // Arkadan süzülen köşeli piksel samuray gölgesi (düşük opaklık, paravan içinde kırpılı)
+      // Clip silhouette inside shoji frame
       ctx.save();
       ctx.beginPath(); ctx.rect(x + 36, 120, 188, 250); ctx.clip();
       const panelIdx = Math.floor(x / 260);
@@ -3022,21 +2963,17 @@
       const shadowY = 370;
       const step = Math.round(Math.sin(globalTime * 3.2 + panelIdx) * 3);
       ctx.fillStyle = 'rgba(18, 8, 20, 0.20)';
-      // Köşeli bacaklar ve gövde (oyundaki karakter oranlarıyla uyumlu)
       ctx.fillRect(shadowX - 9 + step, shadowY - 16, 7, 16);
       ctx.fillRect(shadowX + 2 - step, shadowY - 16, 7, 16);
       ctx.fillRect(shadowX - 13, shadowY - 44, 26, 29);
-      // Köşeli baş
       ctx.fillRect(shadowX - 7, shadowY - 56, 14, 12);
       if (panelIdx % 2 === 0) {
-        // Geniş hasır samuray şapkası (kasa)
         ctx.beginPath();
         ctx.moveTo(shadowX - 22, shadowY - 55);
         ctx.lineTo(shadowX + 22, shadowY - 55);
         ctx.lineTo(shadowX, shadowY - 67);
         ctx.closePath(); ctx.fill();
       } else {
-        // Kabuto miğfer ve hilal silueti
         ctx.fillRect(shadowX - 10, shadowY - 62, 20, 7);
         ctx.beginPath();
         ctx.moveTo(shadowX - 11, shadowY - 63);
@@ -3050,7 +2987,6 @@
       }
       ctx.restore();
 
-      // Shoji ahşap kafes çizgileri
       ctx.strokeStyle = 'rgba(55, 24, 30, 0.72)'; ctx.lineWidth = 2;
       ctx.strokeRect(x + 36, 120, 188, 250);
       for (let sy = 170; sy < 370; sy += 50) {
@@ -3060,26 +2996,21 @@
         ctx.beginPath(); ctx.moveTo(sx, 120); ctx.lineTo(sx, 370); ctx.stroke();
       }
 
-      // Lake kızıl-siyah sütun
       ctx.fillStyle = '#190b16'; ctx.fillRect(x, 44, 28, 412);
       ctx.fillStyle = '#6e1926'; ctx.fillRect(x + 4, 44, 6, 412);
       ctx.fillStyle = '#d4a135'; ctx.fillRect(x - 2, 112, 32, 5); ctx.fillRect(x - 2, 424, 32, 5);
 
-      // Altın şeritli kale bayrağı
       const sw = Math.sin(globalTime * 2 + x) * 4;
       ctx.fillStyle = '#8a1626';
       ctx.beginPath(); ctx.moveTo(x + 114, 46); ctx.lineTo(x + 148, 46); ctx.lineTo(x + 144 + sw, 148); ctx.lineTo(x + 131 + sw, 134); ctx.lineTo(x + 118 + sw, 148); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#f5b942'; ctx.fillRect(x + 128 + sw * 0.4, 54, 6, 68);
 
-      // Duvar feneri
       drawLantern(x + 14, 152, Math.sin(globalTime * 1.6 + x) * 0.04, '#ff9c3b', true);
     }
 
-    // Üst ahşap balkon platformları (kırmızı korkuluklu)
     for (const p of corridor.platforms) {
       ctx.fillStyle = '#3b1c22'; ctx.fillRect(p.x, p.y, p.w, p.h);
       ctx.fillStyle = '#f5b942'; ctx.fillRect(p.x, p.y, p.w, 3);
-      // Kırmızı korkuluk
       ctx.fillStyle = '#8c1927';
       ctx.fillRect(p.x, p.y - 16, p.w, 3);
       for (let rx = p.x + 8; rx < p.x + p.w - 4; rx += 26) {
@@ -3087,16 +3018,13 @@
       }
     }
 
-    // Cilalı koridor ahşap zemini
     ctx.fillStyle = '#180e18'; ctx.fillRect(0, corridor.groundY, corridor.worldW, H - corridor.groundY);
     ctx.fillStyle = '#632735'; ctx.fillRect(0, corridor.groundY, corridor.worldW, 4);
 
-    // Sağ uçta altın mum ışığı sızan Büyük Salon Çift Kapıları
     const dx = corridor.worldW - 155;
     ctx.fillStyle = '#26121b'; ctx.fillRect(dx - 16, 210, 132, 245);
     ctx.fillStyle = '#5c1824'; ctx.fillRect(dx, 224, 46, 231); ctx.fillRect(dx + 54, 224, 46, 231);
     ctx.fillStyle = '#f5b942'; ctx.fillRect(dx + 38, 336, 6, 16); ctx.fillRect(dx + 56, 336, 6, 16);
-    // Kapı aralığından sızan altın mum ışığı
     const doorGlow = ctx.createRadialGradient(dx + 50, 340, 8, dx + 50, 340, 110);
     doorGlow.addColorStop(0, 'rgba(255, 215, 110, 0.85)');
     doorGlow.addColorStop(0.4, 'rgba(255, 160, 60, 0.32)');
@@ -3104,7 +3032,6 @@
     ctx.fillStyle = doorGlow; ctx.fillRect(dx - 40, 210, 180, 245);
     ctx.fillStyle = '#fff0b3'; ctx.fillRect(dx + 47, 224, 6, 231);
 
-    // Alçak ritim halkaları (Darbe Gardiyanı)
     for (const r of corridor.shockRings) {
       ctx.save();
       ctx.fillStyle = 'rgba(255, 82, 98, 0.88)';
@@ -3113,10 +3040,8 @@
       ctx.restore();
     }
 
-    // Kale Gardiyanları
     for (const g of corridor.guardians) drawCastleGuardian(g);
 
-    // Öğretmen & Kahraman
     drawMentor(corridor.mentor.x, corridor.mentor.y, { facing: corridor.mentor.facing, beatBounce: Math.abs(Math.sin(globalTime * 4)) * 0.35 });
     const h = corridor.hero;
     let hPose = corridor.defeated ? 'kneel' : (h.wobbleTimer > 0 ? 'wobble' : (!h.grounded ? 'jump' : (Math.abs(h.vx) > 20 ? 'run' : 'idle')));
@@ -3130,7 +3055,6 @@
 
     updateAndDrawPetals(dt, '#ffd280', 0.35, 0.8, true);
 
-    // HUD
     ctx.fillStyle = 'rgba(10, 8, 18, 0.85)'; ctx.strokeStyle = 'rgba(245, 185, 66, 0.36)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.roundRect(18, 16, 305, 74, 10); ctx.fill(); ctx.stroke();
     drawNecklaceIcon(44, 52, 1.05, Math.sin(globalTime * 4) * 0.4 + 0.5);
@@ -3153,9 +3077,7 @@
     if (corridor.defeated) drawDefeatOverlay('Ritmin Bozuldu', 'Kale gardiyanlarının temposunu çöz ve yeniden ilerle.');
   }
 
-  /* =========================================================================
-     10. BÖLÜM 5 / FİNAL: BÜYÜK SALON — 3. KOMUTAN & İHANET (115 BPM)
-     ========================================================================= */
+  // --- Scene: Ch5 Grand Hall Duel ---
   const BPM = 115;
   const BEAT_SEC = 60 / BPM;
   const RECEPTOR_Y = 100;
@@ -3290,7 +3212,6 @@
       const sway = Math.sin(globalTime * 1.4 + cx) * 4;
       ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx + 56, 0); ctx.lineTo(cx + 48 + sway, 320); ctx.lineTo(cx + 8 + sway, 320); ctx.closePath(); ctx.fill();
     }
-    // Arka samuray halkası için iki kademeli yükseltilmiş ahşap izleyici sekisi
     ctx.fillStyle = coldMode ? '#0e1322' : '#21121d'; ctx.fillRect(0, 384, W, 44);
     ctx.fillStyle = coldMode ? '#1e2c44' : '#522531'; ctx.fillRect(0, 384, W, 3);
     ctx.fillStyle = coldMode ? '#0b101c' : '#1a0e18'; ctx.fillRect(0, 406, W, 22);
@@ -3304,12 +3225,10 @@
         const sx = 95 + i * 86; if (Math.abs(sx - W / 2) < 95) continue;
         const sy = (i % 2 === 0) ? 396 : 416;
         ctx.save(); ctx.translate(sx, sy);
-        // Zemine oturan gölge ve sabit alt gövde
         ctx.fillStyle = 'rgba(4, 3, 8, 0.55)';
         ctx.beginPath(); ctx.ellipse(0, 1, 15, 3.5, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = fillCol;
         ctx.fillRect(-11, -15, 22, 15);
-        // Yalnızca üst gövde ve şapka ritimle sallanır
         ctx.save(); ctx.translate(crowdSway * 0.7, 0);
         ctx.fillRect(-13, -44, 26, 31);
         ctx.beginPath(); ctx.moveTo(-22, -44); ctx.lineTo(22, -44); ctx.lineTo(0, -56); ctx.closePath(); ctx.fill();
@@ -3392,9 +3311,7 @@
     if (duel.failed) drawDefeatOverlay('Ritmin Bozuldu', '3. Komutanın temposu seni bastırdı. Tekrar odaklan.');
   }
 
-  /* =========================================================================
-     11. İHANET VE "BÖLÜM 1 SONU."
-     ========================================================================= */
+  // --- Scene: Betrayal & Ending ---
   const betrayalLines = [
     { speaker: 'Kahraman', text: 'Hocam...? Neden durdun?! Kılıç mı?!', minHold: 1.8 },
     { speaker: 'Eski Öğretmen', text: 'O gece yıkıntıda beni bulman tesadüf değildi evlat. Gizli dojoyu Lord\'a bildiren bendim.', minHold: 2.5 },
@@ -3478,9 +3395,7 @@
     }
   }
 
-  /* =========================================================================
-     12. SAHNE YÖNETİMİ & ANA OYUN DÖNGÜSÜ
-     ========================================================================= */
+  // --- Scene Management & Loop ---
   function startTransition(targetState) {
     transition.active = true; transition.dir = 1; transition.targetState = targetState;
   }
@@ -3500,7 +3415,7 @@
     updateNavUI(); updateTouchUI();
   }
 
-  function startGameFlow() { audio.init(); startTransition(STATE.PROLOG); }
+  function startGameFlow() { if (transition.active) return; audio.init(); startTransition(STATE.PROLOG); }
 
   function updateNavUI() {
     const ids = {
