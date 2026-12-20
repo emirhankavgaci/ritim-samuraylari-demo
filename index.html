@@ -3,11 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Ritim Samurayları — Bölüm 1 Demosu (v1.0.1)</title>
+<title>Ritim Samurayları — v1.1.0</title>
 <style>
   :root {
-    --bg-dark: #07060c;
-    --panel-bg: #110e1a;
+    --bg-dark: #06050b;
     --border-subtle: rgba(255, 220, 175, 0.16);
     --crimson: #c82333;
     --gold: #f5b942;
@@ -27,7 +26,7 @@
     padding: 0;
     width: 100%;
     min-height: 100vh;
-    background: radial-gradient(circle at 50% 20%, #171126 0%, var(--bg-dark) 75%);
+    background: radial-gradient(circle at 50% 18%, #1a1126 0%, var(--bg-dark) 75%);
     color: var(--text-main);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     display: flex;
@@ -37,7 +36,6 @@
     overflow-x: hidden;
   }
 
-  /* Üst Kontrol ve Bölüm Seçim Çubuğu */
   .top-bar {
     width: 100%;
     max-width: 980px;
@@ -52,16 +50,16 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     font-weight: 700;
     letter-spacing: 0.04em;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     color: var(--gold);
   }
 
   .brand-dot {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: var(--crimson);
     box-shadow: 0 0 10px var(--crimson);
@@ -75,14 +73,13 @@
     background: rgba(245, 185, 66, 0.16);
     border: 1px solid rgba(245, 185, 66, 0.55);
     color: var(--gold);
-    letter-spacing: 0.04em;
   }
 
-  .demo-nav {
+  .scene-nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
 
   .btn-chip {
@@ -90,25 +87,24 @@
     color: var(--text-main);
     border: 1px solid var(--border-subtle);
     border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.78rem;
+    padding: 4px 11px;
+    font-size: 0.75rem;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: all 0.16s ease;
   }
 
   .btn-chip:hover {
-    background: rgba(245, 185, 66, 0.16);
+    background: rgba(245, 185, 66, 0.18);
     border-color: var(--gold);
     color: #fff;
   }
 
   .btn-chip.active {
-    background: rgba(200, 35, 51, 0.35);
+    background: rgba(200, 35, 51, 0.42);
     border-color: #ff5c6c;
     color: #fff;
   }
 
-  /* Oyun Çerçevesi (16:9 Duyarlı) */
   .stage-wrapper {
     width: 100%;
     max-width: 980px;
@@ -125,23 +121,21 @@
     background: #050408;
     border-radius: 14px;
     overflow: hidden;
-    border: 1px solid rgba(245, 185, 66, 0.24);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(200, 35, 51, 0.14);
+    border: 1px solid rgba(245, 185, 66, 0.25);
+    box-shadow: 0 22px 64px rgba(0, 0, 0, 0.78), 0 0 36px rgba(200, 35, 51, 0.14);
   }
 
   canvas {
     display: block;
     width: 100%;
     height: 100%;
-    image-rendering: pixelated;
     cursor: pointer;
   }
 
-  /* Mobil / Dokunmatik Kontroller */
   .touch-controls {
     width: 100%;
     max-width: 980px;
-    padding: 10px 14px 16px;
+    padding: 10px 14px 14px;
     display: none;
     justify-content: space-between;
     align-items: center;
@@ -155,18 +149,17 @@
 
   .touch-btn {
     min-width: 58px;
-    min-height: 54px;
+    min-height: 52px;
     border-radius: 12px;
     border: 1px solid rgba(245, 185, 66, 0.35);
     background: linear-gradient(180deg, rgba(35, 28, 52, 0.9), rgba(16, 12, 26, 0.95));
     color: #fff;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
     touch-action: manipulation;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
   }
 
   .touch-btn:active, .touch-btn.pressed {
@@ -187,7 +180,7 @@
     max-width: 980px;
     padding: 6px 14px 14px;
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--text-muted);
   }
 
@@ -200,42 +193,41 @@
 </head>
 <body>
 
-  <!-- Üst Demo Kontrol Çubuğu -->
   <header class="top-bar">
     <div class="brand">
       <span class="brand-dot"></span>
-      <span>RİTİM SAMURAYLARI — BÖLÜM 1 DEMOSU</span>
-      <span class="version-badge">v1.0.1</span>
+      <span>RİTİM SAMURAYLARI</span>
+      <span class="version-badge">v1.1.0</span>
     </div>
-    <div class="demo-nav">
-      <button class="btn-chip active" id="nav-title" onclick="jumpToScene('TITLE')">Başlangıç</button>
-      <button class="btn-chip" id="nav-platform" onclick="jumpToScene('PLATFORM')">1. Platform</button>
-      <button class="btn-chip" id="nav-duel" onclick="jumpToScene('DUEL_INTRO')">2. Ritim Düellosu</button>
-      <button class="btn-chip" id="nav-final" onclick="jumpToScene('BETRAYAL')">3. Final</button>
+    <nav class="scene-nav">
+      <button class="btn-chip active" id="nav-title" onclick="jumpToScene('TITLE')">Giriş</button>
+      <button class="btn-chip" id="nav-prolog" onclick="jumpToScene('PROLOG')">Prolog: Dojo</button>
+      <button class="btn-chip" id="nav-ch1" onclick="jumpToScene('PLATFORM')">Bölüm 1: Orman &amp; Köy</button>
+      <button class="btn-chip" id="nav-ch2" onclick="jumpToScene('DUEL_INTRO')">Bölüm 2: Büyük Salon</button>
+      <button class="btn-chip" id="nav-final" onclick="jumpToScene('BETRAYAL')">Final</button>
       <button class="btn-chip" id="btn-mute" onclick="toggleMute()">Ses: Açık</button>
-    </div>
+    </nav>
   </header>
 
-  <!-- 16:9 Oyun Alanı -->
   <main class="stage-wrapper">
     <div class="canvas-frame">
-      <canvas id="gameCanvas" width="960" height="540" tabindex="0"></canvas>
+      <canvas id="gameCanvas" tabindex="0"></canvas>
     </div>
   </main>
 
-  <!-- Dokunmatik Kontroller (Platformer) -->
-  <div class="touch-controls auto-touch" id="touch-platform">
+  <!-- Dokunmatik Kontroller (Platformer & Dojo) -->
+  <div class="touch-controls" id="touch-platform">
     <div class="touch-group">
       <button class="touch-btn" id="t-left">◀</button>
       <button class="touch-btn" id="t-right">▶</button>
     </div>
     <div class="touch-group">
-      <button class="touch-btn" id="t-jump" style="padding: 0 22px; font-size: 0.95rem;">ZIPLA</button>
+      <button class="touch-btn" id="t-jump" style="padding: 0 22px; font-size: 0.92rem;">ZIPLA</button>
     </div>
   </div>
 
-  <!-- Dokunmatik Kontroller (Ritim Düellosu) -->
-  <div class="touch-controls" id="touch-duel">
+  <!-- Dokunmatik Kontroller (Ritim) -->
+  <div class="touch-controls" id="touch-rhythm">
     <div class="touch-lanes">
       <button class="touch-btn" data-lane="0">A / ←</button>
       <button class="touch-btn" data-lane="1">S / ↓</button>
@@ -245,9 +237,10 @@
   </div>
 
   <div class="footer-hint">
-    Platform: <strong>A / D</strong> veya <strong>← / →</strong> Hareket, <strong>W / ↑ / Boşluk</strong> Zıpla &nbsp;|&nbsp;
-    Ritim Düellosu: <strong>A S W D</strong> veya <strong>← ↓ ↑ →</strong> &nbsp;|&nbsp;
-    Diyalog: <strong>Boşluk / Enter / Tıkla</strong>
+    Hareket: <strong>A / D</strong> veya <strong>← / →</strong> &nbsp;|&nbsp;
+    Zıplama: <strong>W / Space / ↑</strong> &nbsp;|&nbsp;
+    Ritim: <strong>W A S D</strong> veya <strong>← ↓ ↑ →</strong> &nbsp;|&nbsp;
+    İleri: <strong>Space / Enter</strong>
   </div>
 
 <script>
@@ -255,16 +248,25 @@
   'use strict';
 
   /* =========================================================================
-     1. TEMEL KURULUM VE SABİTLER
+     1. CANVAS & YÜKSEK DPI KURULUMU
      ========================================================================= */
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
   const W = 960;
   const H = 540;
 
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
   const STATE = {
     TITLE: 'TITLE',
+    PROLOG: 'PROLOG',
     PLATFORM: 'PLATFORM',
     DUEL_INTRO: 'DUEL_INTRO',
     DUEL: 'DUEL',
@@ -284,7 +286,7 @@
   };
 
   /* =========================================================================
-     2. WEB AUDIO API MÜZİK VE SES EFEKTİ MOTORU (%100 Telifsiz, Prosedürel)
+     2. WEB AUDIO API MÜZİK VE SES EFEKTİ MOTORU (Tamamen Prosedürel)
      ========================================================================= */
   class AudioEngine {
     constructor() {
@@ -303,7 +305,19 @@
         D5: 587.33, Eb5: 622.25, G5: 783.99, A5: 880.00
       };
 
-      // Öğretmenin Köydeki Huzurlu Melodisi (Finaldeki marşın çekirdeği)
+      // Neşeli Dojo Isınma Melodisi (Major Pentatonik / D)
+      this.dojoNotes = {
+        D4: 293.66, E4: 329.63, Fs4: 369.99, A4: 440.00, B4: 493.88,
+        D5: 587.33, E5: 659.25, Fs5: 739.99, A5: 880.00
+      };
+      this.dojoMelody = [
+        'D5', 'E5', 'Fs5', 'A5',
+        'Fs5', 'E5', 'D5', 'B4',
+        'A4', 'B4', 'D5', 'E5',
+        'D5', null, 'A4', 'B4'
+      ];
+
+      // Öğretmenin Köydeki Huzurlu Melodisi -> Bölüm 2'deki Karanlık Marş Motifi
       this.mentorMelody = [
         'D5', 'Eb5', 'D5', 'A4',
         'G4', 'A4', 'Bb4', 'A4',
@@ -331,7 +345,7 @@
       this.masterGain.connect(this.ctx.destination);
 
       this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = 0.7;
+      this.musicGain.gain.value = 0.72;
       this.musicGain.connect(this.masterGain);
 
       this.sfxGain = this.ctx.createGain();
@@ -354,12 +368,11 @@
 
     trackNode(node) {
       this.activeMusicNodes.push(node);
-      if (this.activeMusicNodes.length > 180) {
-        this.activeMusicNodes.shift();
-      }
+      if (this.activeMusicNodes.length > 220) this.activeMusicNodes.shift();
     }
 
-    hardCutMusic() {
+    // Tüm müzik zamanlayıcılarını ve aktif sesleri temizce durdur
+    stopAllMusic() {
       this.stopVillageHum();
       if (!this.ctx || !this.musicGain) return;
       const t = this.ctx.currentTime;
@@ -371,7 +384,7 @@
       this.activeMusicNodes = [];
     }
 
-    fadeOutMusic(dur = 0.5) {
+    fadeOutMusic(dur = 0.45) {
       this.stopVillageHum();
       if (!this.ctx || !this.musicGain) return;
       const t = this.ctx.currentTime;
@@ -384,7 +397,7 @@
       if (!this.ctx || !this.musicGain) return;
       const t = this.ctx.currentTime;
       this.musicGain.gain.cancelScheduledValues(t);
-      this.musicGain.gain.setValueAtTime(0.7, t);
+      this.musicGain.gain.setValueAtTime(0.72, t);
     }
 
     playShamisen(freq, time, dur = 0.35, vol = 0.25) {
@@ -392,7 +405,6 @@
       const osc = this.ctx.createOscillator();
       const osc2 = this.ctx.createOscillator();
       const g = this.ctx.createGain();
-
       osc.type = 'triangle';
       osc2.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq * 1.012, time);
@@ -408,17 +420,25 @@
       g.gain.linearRampToValueAtTime(vol, time + 0.008);
       g.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
-      osc.connect(filter);
-      osc2.connect(filter);
-      filter.connect(g);
-      g.connect(this.musicGain);
+      osc.connect(filter); osc2.connect(filter);
+      filter.connect(g); g.connect(this.musicGain);
+      osc.start(time); osc2.start(time);
+      osc.stop(time + dur + 0.02); osc2.stop(time + dur + 0.02);
+      this.trackNode(osc); this.trackNode(osc2);
+    }
 
-      osc.start(time);
-      osc2.start(time);
-      osc.stop(time + dur + 0.02);
-      osc2.stop(time + dur + 0.02);
+    playKoto(freq, time, dur = 0.45, vol = 0.2) {
+      if (!this.ctx || !freq) return;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, time);
+      g.gain.setValueAtTime(0.001, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+      osc.connect(g); g.connect(this.musicGain);
+      osc.start(time); osc.stop(time + dur + 0.02);
       this.trackNode(osc);
-      this.trackNode(osc2);
     }
 
     playTaiko(time, vol = 0.55, startFreq = 115) {
@@ -428,18 +448,13 @@
       osc.type = 'sine';
       osc.frequency.setValueAtTime(startFreq, time);
       osc.frequency.exponentialRampToValueAtTime(42, time + 0.18);
-
       g.gain.setValueAtTime(0.001, time);
       g.gain.linearRampToValueAtTime(vol, time + 0.006);
       g.gain.exponentialRampToValueAtTime(0.001, time + 0.34);
-
-      osc.connect(g);
-      g.connect(this.musicGain);
-      osc.start(time);
-      osc.stop(time + 0.36);
+      osc.connect(g); g.connect(this.musicGain);
+      osc.start(time); osc.stop(time + 0.36);
       this.trackNode(osc);
-
-      this.playNoiseBurst(time, 0.06, 420, vol * 0.35, this.musicGain);
+      this.playNoiseBurst(time, 0.06, 420, vol * 0.32, this.musicGain);
     }
 
     playHyoshigi(time, vol = 0.22) {
@@ -449,33 +464,25 @@
       osc.type = 'sine';
       osc.frequency.setValueAtTime(1680, time);
       osc.frequency.exponentialRampToValueAtTime(1250, time + 0.045);
-
       g.gain.setValueAtTime(0.001, time);
       g.gain.linearRampToValueAtTime(vol, time + 0.003);
       g.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
-
-      osc.connect(g);
-      g.connect(this.musicGain);
-      osc.start(time);
-      osc.stop(time + 0.07);
+      osc.connect(g); g.connect(this.musicGain);
+      osc.start(time); osc.stop(time + 0.07);
       this.trackNode(osc);
     }
 
-    playFlute(freq, time, dur = 0.75, vol = 0.16) {
+    playFlute(freq, time, dur = 0.78, vol = 0.16) {
       if (!this.ctx || !freq) return;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, time);
-
       g.gain.setValueAtTime(0.001, time);
       g.gain.linearRampToValueAtTime(vol, time + 0.12);
       g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-
-      osc.connect(g);
-      g.connect(this.musicGain);
-      osc.start(time);
-      osc.stop(time + dur + 0.04);
+      osc.connect(g); g.connect(this.musicGain);
+      osc.start(time); osc.stop(time + dur + 0.04);
       this.trackNode(osc);
     }
 
@@ -485,23 +492,17 @@
       const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
       const noise = this.ctx.createBufferSource();
       noise.buffer = buffer;
-
       const filter = this.ctx.createBiquadFilter();
       filter.type = 'bandpass';
       filter.frequency.setValueAtTime(cutoff, time);
-
       const g = this.ctx.createGain();
       g.gain.setValueAtTime(vol, time);
       g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-
-      noise.connect(filter);
-      filter.connect(g);
+      noise.connect(filter); filter.connect(g);
       g.connect(dest || this.sfxGain);
-      noise.start(time);
-      noise.stop(time + dur);
+      noise.start(time); noise.stop(time + dur);
     }
 
     startVillageHum() {
@@ -513,7 +514,7 @@
         if (!this.humPlaying || currentState !== STATE.PLATFORM || platformer.defeated) return;
         const noteName = this.mentorMelody[this.humStep % this.mentorMelody.length];
         if (noteName) {
-          this.playFlute(this.notes[noteName], this.ctx.currentTime + 0.02, 0.85, 0.15);
+          this.playFlute(this.notes[noteName], this.ctx.currentTime + 0.02, 0.85, 0.16);
         }
         this.humStep++;
       };
@@ -534,8 +535,7 @@
       const t = this.ctx.currentTime;
 
       if (type === 'jump') {
-        const o = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = 'triangle';
         o.frequency.setValueAtTime(220, t);
         o.frequency.exponentialRampToValueAtTime(520, t + 0.12);
@@ -543,25 +543,56 @@
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
         o.connect(g); g.connect(this.sfxGain);
         o.start(t); o.stop(t + 0.15);
+      } else if (type === 'door_blast') {
+        // Gök gürültüsü gibi Taiko + ahşap kapı darbesi
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(140, t);
+        o.frequency.exponentialRampToValueAtTime(34, t + 0.45);
+        g.gain.setValueAtTime(0.75, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        o.connect(g); g.connect(this.sfxGain);
+        o.start(t); o.stop(t + 0.58);
+        this.playNoiseBurst(t, 0.32, 320, 0.45, this.sfxGain);
+      } else if (type === 'shockwave') {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(190, t);
+        o.frequency.exponentialRampToValueAtTime(48, t + 0.5);
+        const f = this.ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(1200, t);
+        f.frequency.exponentialRampToValueAtTime(180, t + 0.5);
+        g.gain.setValueAtTime(0.32, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        o.connect(f); f.connect(g); g.connect(this.sfxGain);
+        o.start(t); o.stop(t + 0.58);
+      } else if (type === 'chime') {
+        // Kolye parıltı tınısı
+        [880, 1174.66, 1567.98].forEach((freq, i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freq, t + i * 0.08);
+          g.gain.setValueAtTime(0.14, t + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.5);
+          o.connect(g); g.connect(this.sfxGain);
+          o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.52);
+        });
       } else if (type === 'rhythm_clash') {
-        // Uyumsuz (dissonant) shamisen tınısı — ritim hasarı
         [233.08, 246.94].forEach(freq => {
-          const o = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
           o.type = 'sawtooth';
           o.frequency.setValueAtTime(freq, t);
           o.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.28);
           const f = this.ctx.createBiquadFilter();
-          f.type = 'lowpass';
-          f.frequency.setValueAtTime(1400, t);
+          f.type = 'lowpass'; f.frequency.setValueAtTime(1400, t);
           g.gain.setValueAtTime(0.16, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
           o.connect(f); f.connect(g); g.connect(this.sfxGain);
           o.start(t); o.stop(t + 0.32);
         });
       } else if (type === 'hit_perfect') {
-        const o = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = 'triangle';
         o.frequency.setValueAtTime(880, t);
         o.frequency.exponentialRampToValueAtTime(1174, t + 0.07);
@@ -570,8 +601,7 @@
         o.connect(g); g.connect(this.sfxGain);
         o.start(t); o.stop(t + 0.1);
       } else if (type === 'hit_good') {
-        const o = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = 'sine';
         o.frequency.setValueAtTime(660, t);
         g.gain.setValueAtTime(0.1, t);
@@ -579,8 +609,7 @@
         o.connect(g); g.connect(this.sfxGain);
         o.start(t); o.stop(t + 0.08);
       } else if (type === 'miss') {
-        const o = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = 'sawtooth';
         o.frequency.setValueAtTime(145, t);
         o.frequency.linearRampToValueAtTime(110, t + 0.12);
@@ -590,8 +619,7 @@
         o.start(t); o.stop(t + 0.15);
       } else if (type === 'duet_flourish') {
         [587.33, 880, 1174.66].forEach((f, idx) => {
-          const o = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
           o.type = 'triangle';
           o.frequency.setValueAtTime(f, t + idx * 0.035);
           g.gain.setValueAtTime(0.14, t + idx * 0.035);
@@ -601,8 +629,7 @@
         });
       } else if (type === 'shatter') {
         this.playNoiseBurst(t, 0.35, 2200, 0.35, this.sfxGain);
-        const o = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = 'sine';
         o.frequency.setValueAtTime(520, t);
         o.frequency.exponentialRampToValueAtTime(70, t + 0.45);
@@ -611,21 +638,15 @@
         o.connect(g); g.connect(this.sfxGain);
         o.start(t); o.stop(t + 0.5);
       } else if (type === 'katana') {
-        const o = this.ctx.createOscillator();
-        const o2 = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        o.type = 'sine';
-        o2.type = 'triangle';
-        o.frequency.setValueAtTime(1900, t);
-        o.frequency.exponentialRampToValueAtTime(3400, t + 0.35);
-        o2.frequency.setValueAtTime(2850, t);
-        o2.frequency.exponentialRampToValueAtTime(4200, t + 0.35);
+        const o = this.ctx.createOscillator(), o2 = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sine'; o2.type = 'triangle';
+        o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(3400, t + 0.35);
+        o2.frequency.setValueAtTime(2850, t); o2.frequency.exponentialRampToValueAtTime(4200, t + 0.35);
         g.gain.setValueAtTime(0.001, t);
         g.gain.linearRampToValueAtTime(0.18, t + 0.06);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
         o.connect(g); o2.connect(g); g.connect(this.sfxGain);
-        o.start(t); o2.start(t);
-        o.stop(t + 0.7); o2.stop(t + 0.7);
+        o.start(t); o2.start(t); o.stop(t + 0.7); o2.stop(t + 0.7);
         this.playNoiseBurst(t, 0.22, 4800, 0.14, this.sfxGain);
       } else if (type === 'wind') {
         this.playNoiseBurst(t, 2.2, 340, 0.12, this.sfxGain);
@@ -638,7 +659,7 @@
   const audio = new AudioEngine();
 
   /* =========================================================================
-     3. GİRDİ (KLAVYE, FARE VE DOKUNMATİK) YÖNETİMİ
+     3. GİRDİ (KLAVYE, FARE, DOKUNMATİK)
      ========================================================================= */
   const keys = {};
   const touchState = { left: false, right: false, jump: false };
@@ -654,15 +675,13 @@
     keys[e.code] = true;
     if (isRepeat) return;
 
-    // Platformer yenilgi ekranında hızlı yeniden başlatma (R veya Enter)
+    // Yeniden başlatma (Bölüm 1 veya Bölüm 2 yenilgi)
     if (currentState === STATE.PLATFORM && platformer.defeated) {
       if (e.code === 'KeyR' || e.code === 'Enter' || e.code === 'Space') {
         resetPlatformer();
         return;
       }
     }
-
-    // Düello yenilgi ekranında hızlı yeniden başlatma
     if (currentState === STATE.DUEL && duel.failed) {
       if (e.code === 'KeyR' || e.code === 'Enter' || e.code === 'Space') {
         startDuel();
@@ -670,19 +689,28 @@
       }
     }
 
-    // Platformer zıplama buffer'ı
-    if (currentState === STATE.PLATFORM && !platformer.defeated &&
-        (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp')) {
-      platformer.hero.jumpBuffer = 0.14;
+    // Zıplama buffer'ı (Prolog 0A oynanabilir eğitim ve Bölüm 1)
+    if ((currentState === STATE.PLATFORM && !platformer.defeated) ||
+        (currentState === STATE.PROLOG && prolog.phase === 'MOVE')) {
+      if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
+        if (currentState === STATE.PLATFORM) platformer.hero.jumpBuffer = 0.14;
+        else prolog.hero.jumpBuffer = 0.14;
+      }
     }
 
     // Diyalog / Sahne ilerletme
-    if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') {
-      if (currentState === STATE.TITLE && e.code !== 'KeyE') {
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (currentState === STATE.TITLE) {
         startGameFlow();
         return;
       }
-      if (currentState === STATE.PLATFORM && platformer.dialogue.active && (e.code === 'Enter' || e.code === 'KeyE')) {
+      if (currentState === STATE.PROLOG) {
+        if (prolog.phase === 'WORLD_RULE' || prolog.phase === 'INTRO_DIALOG' || prolog.phase === 'NIGHT') {
+          advancePrologDialogue();
+          return;
+        }
+      }
+      if (currentState === STATE.PLATFORM && platformer.dialogue.active && e.code === 'Enter') {
         platformer.dialogue.timer = 0;
         platformer.dialogue.active = false;
       } else if (currentState === STATE.DUEL_INTRO) {
@@ -692,25 +720,24 @@
       }
     }
 
-    // Ritim Düellosu 4 Şerit Tuşları: SADECE WASD ve Ok Tuşları!
-    if (currentState === STATE.DUEL && !duel.failed) {
-      const laneMap = {
-        ArrowLeft: 0, KeyA: 0,
-        ArrowDown: 1, KeyS: 1,
-        ArrowUp: 2, KeyW: 2,
-        ArrowRight: 3, KeyD: 3
-      };
-      if (laneMap[e.code] !== undefined) {
+    // 4 Şerit Ritim Girdisi (WASD veya Ok Tuşları)
+    const laneMap = {
+      ArrowLeft: 0, KeyA: 0,
+      ArrowDown: 1, KeyS: 1,
+      ArrowUp: 2, KeyW: 2,
+      ArrowRight: 3, KeyD: 3
+    };
+    if (laneMap[e.code] !== undefined) {
+      if (currentState === STATE.PROLOG && prolog.phase === 'WARMUP') {
+        handlePrologWarmupInput(laneMap[e.code]);
+      } else if (currentState === STATE.DUEL && !duel.failed) {
         handleRhythmInput(laneMap[e.code]);
       }
     }
   });
 
-  window.addEventListener('keyup', (e) => {
-    keys[e.code] = false;
-  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-  // Canvas tıklama etkileşimleri
   canvas.addEventListener('click', (e) => {
     audio.init();
     const rect = canvas.getBoundingClientRect();
@@ -718,48 +745,42 @@
     const my = (e.clientY - rect.top) * (H / rect.height);
 
     if (currentState === STATE.TITLE) {
-      if (mx >= W / 2 - 130 && mx <= W / 2 + 130 && my >= 365 && my <= 419) {
+      if (mx >= W / 2 - 135 && mx <= W / 2 + 135 && my >= 372 && my <= 428) {
         startGameFlow();
-      } else if (mx >= W / 2 - 130 && mx <= W / 2 + 130 && my >= 432 && my <= 468) {
-        jumpToScene('DUEL_INTRO');
+      }
+    } else if (currentState === STATE.PROLOG) {
+      if (prolog.phase === 'WORLD_RULE' || prolog.phase === 'INTRO_DIALOG' || prolog.phase === 'NIGHT') {
+        advancePrologDialogue();
       }
     } else if (currentState === STATE.PLATFORM && platformer.defeated) {
-      if (mx >= W / 2 - 125 && mx <= W / 2 + 125 && my >= 305 && my <= 355) {
-        resetPlatformer();
-      }
+      if (mx >= W / 2 - 125 && mx <= W / 2 + 125 && my >= 305 && my <= 355) resetPlatformer();
     } else if (currentState === STATE.DUEL && duel.failed) {
-      if (mx >= W / 2 - 125 && mx <= W / 2 + 125 && my >= 305 && my <= 355) {
-        startDuel();
-      }
+      if (mx >= W / 2 - 125 && mx <= W / 2 + 125 && my >= 305 && my <= 355) startDuel();
     } else if (currentState === STATE.DUEL_INTRO) {
       advanceDuelIntro();
     } else if (currentState === STATE.BETRAYAL) {
       advanceBetrayal();
-    } else if (currentState === STATE.ENDING && ending.fade >= 0.95) {
-      if (mx >= W / 2 - 220 && mx <= W / 2 - 15 && my >= 365 && my <= 412) {
-        jumpToScene('PLATFORM');
-      } else if (mx >= W / 2 + 15 && mx <= W / 2 + 220 && my >= 365 && my <= 412) {
+    } else if (currentState === STATE.ENDING && ending.fade >= 0.92) {
+      if (mx >= W / 2 - 230 && mx <= W / 2 - 15 && my >= 365 && my <= 412) {
+        jumpToScene('PROLOG');
+      } else if (mx >= W / 2 + 15 && mx <= W / 2 + 230 && my >= 365 && my <= 412) {
         jumpToScene('DUEL_INTRO');
       }
     }
   });
 
-  // Dokunmatik buton bağlantıları
+  // Dokunmatik Kontroller
   function bindTouchHold(id, prop) {
     const el = document.getElementById(id);
     if (!el) return;
     const start = (e) => {
-      e.preventDefault();
-      audio.init();
-      touchState[prop] = true;
-      el.classList.add('pressed');
-      if (prop === 'jump') platformer.hero.jumpBuffer = 0.14;
+      e.preventDefault(); audio.init(); touchState[prop] = true; el.classList.add('pressed');
+      if (prop === 'jump') {
+        if (currentState === STATE.PLATFORM) platformer.hero.jumpBuffer = 0.14;
+        if (currentState === STATE.PROLOG && prolog.phase === 'MOVE') prolog.hero.jumpBuffer = 0.14;
+      }
     };
-    const end = (e) => {
-      e.preventDefault();
-      touchState[prop] = false;
-      el.classList.remove('pressed');
-    };
+    const end = (e) => { e.preventDefault(); touchState[prop] = false; el.classList.remove('pressed'); };
     el.addEventListener('touchstart', start, { passive: false });
     el.addEventListener('touchend', end, { passive: false });
     el.addEventListener('mousedown', start);
@@ -770,13 +791,12 @@
   bindTouchHold('t-right', 'right');
   bindTouchHold('t-jump', 'jump');
 
-  document.querySelectorAll('#touch-duel .touch-btn').forEach(btn => {
+  document.querySelectorAll('#touch-rhythm .touch-btn').forEach(btn => {
     const lane = parseInt(btn.dataset.lane, 10);
     const hit = (e) => {
-      e.preventDefault();
-      audio.init();
-      btn.classList.add('pressed');
-      if (currentState === STATE.DUEL && !duel.failed) handleRhythmInput(lane);
+      e.preventDefault(); audio.init(); btn.classList.add('pressed');
+      if (currentState === STATE.PROLOG && prolog.phase === 'WARMUP') handlePrologWarmupInput(lane);
+      else if (currentState === STATE.DUEL && !duel.failed) handleRhythmInput(lane);
       setTimeout(() => btn.classList.remove('pressed'), 110);
     };
     btn.addEventListener('touchstart', hit, { passive: false });
@@ -785,42 +805,36 @@
 
   function updateTouchUI() {
     const tp = document.getElementById('touch-platform');
-    const td = document.getElementById('touch-duel');
-    if (currentState === STATE.DUEL) {
-      tp.classList.remove('auto-touch');
-      td.classList.add('auto-touch');
-    } else if (currentState === STATE.PLATFORM) {
-      td.classList.remove('auto-touch');
-      tp.classList.add('auto-touch');
-    } else {
-      tp.classList.remove('auto-touch');
-      td.classList.remove('auto-touch');
-    }
+    const tr = document.getElementById('touch-rhythm');
+    const isRhythm = (currentState === STATE.DUEL) || (currentState === STATE.PROLOG && prolog.phase === 'WARMUP');
+    const isMove = (currentState === STATE.PLATFORM) || (currentState === STATE.PROLOG && prolog.phase === 'MOVE');
+    tp.classList.toggle('auto-touch', isMove);
+    tr.classList.toggle('auto-touch', isRhythm);
   }
 
   /* =========================================================================
-     4. ÇİZİM YARDIMCILARI & KARAKTER SPRITE'LARI
+     4. ORTAK ÇİZİM YARDIMCILARI & KARAKTERLER
      ========================================================================= */
-  const petals = Array.from({ length: 36 }, () => ({
+  const petals = Array.from({ length: 38 }, () => ({
     x: Math.random() * W,
     y: Math.random() * H,
-    vx: -18 - Math.random() * 24,
-    vy: 14 + Math.random() * 22,
-    size: 3 + Math.random() * 3,
+    vx: -20 - Math.random() * 24,
+    vy: 15 + Math.random() * 22,
+    size: 3 + Math.random() * 3.5,
     rot: Math.random() * Math.PI * 2,
     vrot: (Math.random() - 0.5) * 2.5
   }));
 
-  function updateAndDrawPetals(dt, color = '#ffb7c5', alpha = 0.8) {
+  function updateAndDrawPetals(dt, color = '#ffb7c5', alpha = 0.85, speedMult = 1) {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
     for (const p of petals) {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.rot += p.vrot * dt;
-      if (p.x < -10) p.x = W + 10;
-      if (p.y > H + 10) p.y = -10;
+      p.x += p.vx * dt * speedMult;
+      p.y += p.vy * dt * speedMult;
+      p.rot += p.vrot * dt * speedMult;
+      if (p.x < -12) p.x = W + 12;
+      if (p.y > H + 12) p.y = -12;
       ctx.save();
       ctx.translate(Math.round(p.x), Math.round(p.y));
       ctx.rotate(p.rot);
@@ -830,31 +844,57 @@
     ctx.restore();
   }
 
-  function drawLantern(x, y, sway, glowColor = '#ffaa3b') {
+  function drawNecklaceIcon(x, y, scale = 1, pulse = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    const r = 14 + pulse * 5;
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
+    g.addColorStop(0, 'rgba(92, 225, 230, 0.95)');
+    g.addColorStop(0.5, 'rgba(245, 185, 66, 0.6)');
+    g.addColorStop(1, 'rgba(245, 185, 66, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+
+    // Kordon
+    ctx.strokeStyle = '#f5b942';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, -5, 7, 0.2, Math.PI - 0.2); ctx.stroke();
+    // Parlayan taş (Magatama / elmas)
+    ctx.fillStyle = '#a8f9ff';
+    ctx.beginPath();
+    ctx.moveTo(0, -4); ctx.lineTo(5, 2); ctx.lineTo(0, 8); ctx.lineTo(-5, 2);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#f5b942';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLantern(x, y, sway, glowColor = '#ffaa3b', lit = true) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(sway);
     ctx.strokeStyle = '#3b2b2b';
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, -24);
-    ctx.lineTo(0, 0);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, 0); ctx.stroke();
 
-    const grad = ctx.createRadialGradient(0, 14, 4, 0, 14, 44);
-    grad.addColorStop(0, 'rgba(255, 190, 90, 0.45)');
-    grad.addColorStop(1, 'rgba(255, 120, 40, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, 14, 44, 0, Math.PI * 2);
-    ctx.fill();
+    if (lit) {
+      const grad = ctx.createRadialGradient(0, 14, 4, 0, 14, 46);
+      grad.addColorStop(0, 'rgba(255, 190, 90, 0.48)');
+      grad.addColorStop(1, 'rgba(255, 120, 40, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(0, 14, 46, 0, Math.PI * 2); ctx.fill();
+    }
 
     ctx.fillStyle = '#241418';
     ctx.fillRect(-8, 0, 16, 4);
-    ctx.fillStyle = glowColor;
+    ctx.fillStyle = lit ? glowColor : '#2c2536';
     ctx.fillRect(-11, 4, 22, 20);
-    ctx.fillStyle = '#ffe59e';
-    ctx.fillRect(-6, 7, 12, 14);
+    if (lit) {
+      ctx.fillStyle = '#ffe59e';
+      ctx.fillRect(-6, 7, 12, 14);
+    }
     ctx.fillStyle = '#241418';
     ctx.fillRect(-8, 24, 16, 4);
     ctx.restore();
@@ -865,14 +905,9 @@
     ctx.translate(cx, baseY);
     ctx.scale(scale, scale);
     ctx.fillStyle = '#120c1c';
-
     ctx.beginPath();
-    ctx.moveTo(-140, 40);
-    ctx.lineTo(-70, -10);
-    ctx.lineTo(70, -10);
-    ctx.lineTo(140, 40);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-140, 40); ctx.lineTo(-70, -10); ctx.lineTo(70, -10); ctx.lineTo(140, 40);
+    ctx.closePath(); ctx.fill();
 
     ctx.fillRect(-52, -46, 104, 38);
     ctx.beginPath();
@@ -889,25 +924,17 @@
     ctx.moveTo(-34, -110); ctx.lineTo(34, -110); ctx.lineTo(0, -128);
     ctx.closePath(); ctx.fill();
 
-    ctx.fillStyle = 'rgba(255, 80, 70, 0.75)';
-    ctx.fillRect(-8, -104, 5, 6);
-    ctx.fillRect(3, -104, 5, 6);
-    ctx.fillRect(-18, -72, 6, 6);
-    ctx.fillRect(12, -72, 6, 6);
+    ctx.fillStyle = 'rgba(255, 80, 70, 0.78)';
+    ctx.fillRect(-8, -104, 5, 6); ctx.fillRect(3, -104, 5, 6);
+    ctx.fillRect(-18, -72, 6, 6); ctx.fillRect(12, -72, 6, 6);
     ctx.restore();
   }
 
-  // Kahraman
   function drawHero(x, y, opts = {}) {
     const {
-      facing = 1,
-      pose = 'idle',
-      beatBounce = 0,
-      runPhase = 0,
-      glowNecklace = false,
-      flash = false
+      facing = 1, pose = 'idle', beatBounce = 0, runPhase = 0,
+      glowNecklace = false, hasNecklace = true, flash = false
     } = opts;
-
     if (flash && Math.floor(globalTime * 18) % 2 === 0) return;
 
     ctx.save();
@@ -925,26 +952,12 @@
     ctx.rotate(lean);
 
     if (pose === 'kneel') {
-      ctx.fillStyle = '#1b1d36';
-      ctx.fillRect(-16, -20, 32, 20);
-      ctx.fillStyle = '#252a4d';
-      ctx.fillRect(-12, -40, 24, 22);
-      ctx.fillStyle = '#f3d4b8';
-      ctx.fillRect(-6, -54, 16, 15);
-      ctx.fillStyle = '#14121d';
-      ctx.fillRect(-8, -58, 20, 7);
-      ctx.fillStyle = '#d93848';
-      ctx.fillRect(-9, -53, 20, 4);
-      ctx.fillRect(-16, -51, 8, 3);
-      if (glowNecklace) {
-        const g = ctx.createRadialGradient(12, -24, 2, 12, -24, 26);
-        g.addColorStop(0, 'rgba(255, 220, 110, 0.9)');
-        g.addColorStop(1, 'rgba(255, 190, 60, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(12, -24, 26, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = '#ffd666';
-      ctx.fillRect(9, -27, 6, 6);
+      ctx.fillStyle = '#1b1d36'; ctx.fillRect(-16, -20, 32, 20);
+      ctx.fillStyle = '#252a4d'; ctx.fillRect(-12, -40, 24, 22);
+      ctx.fillStyle = '#f3d4b8'; ctx.fillRect(-6, -54, 16, 15);
+      ctx.fillStyle = '#14121d'; ctx.fillRect(-8, -58, 20, 7);
+      ctx.fillStyle = '#d93848'; ctx.fillRect(-9, -53, 20, 4); ctx.fillRect(-16, -51, 8, 3);
+      if (glowNecklace) drawNecklaceIcon(13, -24, 0.9, Math.sin(globalTime * 5) * 0.5 + 0.5);
       ctx.restore();
       return;
     }
@@ -954,46 +967,102 @@
     ctx.fillRect(-12 + legSwing * 0.5, -22, 10, 22);
     ctx.fillRect(2 - legSwing * 0.5, -22, 10, 22);
 
-    ctx.fillStyle = '#273059';
-    ctx.fillRect(-14, -48, 28, 28);
-    ctx.fillStyle = '#c82333';
-    ctx.fillRect(-14, -26, 28, 5);
-    ctx.fillStyle = '#ffd666';
-    ctx.fillRect(-2, -42, 5, 5);
-
-    ctx.fillStyle = '#273059';
-    if (pose === 'up') {
-      ctx.fillRect(-20, -64, 7, 22);
-      ctx.fillRect(13, -64, 7, 22);
-    } else if (pose === 'left' || pose === 'right') {
-      ctx.fillRect(10, -46, 18, 7);
-      ctx.fillRect(-22, -40, 12, 7);
-    } else {
-      ctx.fillRect(-19, -45, 7, 18);
-      ctx.fillRect(12, -45, 7, 18);
+    ctx.fillStyle = '#273059'; ctx.fillRect(-14, -48, 28, 28);
+    ctx.fillStyle = '#c82333'; ctx.fillRect(-14, -26, 28, 5);
+    if (hasNecklace) {
+      ctx.fillStyle = '#7bf5ff'; ctx.fillRect(-2, -42, 5, 5);
     }
 
-    ctx.fillStyle = '#f3d4b8';
-    ctx.fillRect(-9, -64, 18, 16);
-    ctx.fillStyle = '#14121d';
-    ctx.fillRect(-11, -68, 22, 8);
-    ctx.fillRect(-12, -62, 5, 8);
-    ctx.fillStyle = '#e03140';
-    ctx.fillRect(-10, -62, 20, 4);
+    ctx.fillStyle = '#273059';
+    if (pose === 'up') { ctx.fillRect(-20, -64, 7, 22); ctx.fillRect(13, -64, 7, 22); }
+    else if (pose === 'left' || pose === 'right') { ctx.fillRect(10, -46, 18, 7); ctx.fillRect(-22, -40, 12, 7); }
+    else { ctx.fillRect(-19, -45, 7, 18); ctx.fillRect(12, -45, 7, 18); }
+
+    ctx.fillStyle = '#f3d4b8'; ctx.fillRect(-9, -64, 18, 16);
+    ctx.fillStyle = '#14121d'; ctx.fillRect(-11, -68, 22, 8); ctx.fillRect(-12, -62, 5, 8);
+    ctx.fillStyle = '#e03140'; ctx.fillRect(-10, -62, 20, 4);
     const tailWave = Math.sin(globalTime * 8) * 3;
     ctx.fillRect(-20, -61 + tailWave * 0.5, 10, 3);
-    ctx.fillStyle = '#111';
-    ctx.fillRect(3, -57, 3, 3);
-
+    ctx.fillStyle = '#111'; ctx.fillRect(3, -57, 3, 3);
     ctx.restore();
   }
 
-  // Belirgin Samuray Devriye Muhafızı (Kasa şapka, hakama, animasyonlu bacak, kızıl fener asası, ritim halkası)
+  // Kız Kardeş (Dojo'da serbest dans ederken)
+  function drawSisterFree(x, y, opts = {}) {
+    const { facing = -1, pose = 'idle', beatBounce = 0 } = opts;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y - beatBounce * 5));
+    ctx.scale(facing, 1);
+
+    let lean = 0;
+    if (pose === 'left') lean = -0.14;
+    if (pose === 'right') lean = 0.14;
+    ctx.rotate(lean);
+
+    // Etek / Hakama
+    ctx.fillStyle = '#5e1d42';
+    ctx.beginPath();
+    ctx.moveTo(-15, 0); ctx.lineTo(-11, -26); ctx.lineTo(11, -26); ctx.lineTo(15, 0);
+    ctx.closePath(); ctx.fill();
+
+    // Üst kimono
+    ctx.fillStyle = '#8a2b5e';
+    ctx.fillRect(-12, -48, 24, 24);
+    ctx.fillStyle = '#f5b942';
+    ctx.fillRect(-12, -28, 24, 4);
+
+    // Parlayan Kolye
+    ctx.fillStyle = '#7bf5ff';
+    ctx.fillRect(-2, -42, 5, 5);
+
+    // Kollar
+    ctx.fillStyle = '#8a2b5e';
+    if (pose === 'up') {
+      ctx.fillRect(-18, -62, 6, 20); ctx.fillRect(12, -62, 6, 20);
+    } else {
+      ctx.fillRect(-17, -45, 6, 17); ctx.fillRect(11, -45, 6, 17);
+    }
+
+    // Baş ve atkuyruğu
+    ctx.fillStyle = '#f3d4b8'; ctx.fillRect(-8, -62, 16, 15);
+    ctx.fillStyle = '#181224'; ctx.fillRect(-10, -66, 20, 8);
+    ctx.fillRect(-16, -60, 7, 16); // Uzun saç
+    ctx.fillStyle = '#f5b942'; ctx.fillRect(-12, -61, 4, 4); // Toka
+    ctx.fillStyle = '#111'; ctx.fillRect(3, -56, 3, 3);
+    ctx.restore();
+  }
+
+  // Kız Kardeş (Mühürlü Fener Çemberinde)
+  function drawSisterInRing(x, y, time) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y + Math.sin(time * 2.2) * 5));
+    const grad = ctx.createRadialGradient(0, -28, 10, 0, -28, 56);
+    grad.addColorStop(0, 'rgba(255, 225, 130, 0.38)');
+    grad.addColorStop(1, 'rgba(255, 180, 60, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, -28, 56, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 215, 110, 0.88)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, -28, 38, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 215, 110, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.arc(0, -28, 45, time * 0.6, time * 0.6 + Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#5e1d42'; ctx.fillRect(-10, -34, 20, 26);
+    ctx.fillStyle = '#f3d4b8'; ctx.fillRect(-7, -48, 14, 13);
+    ctx.fillStyle = '#181224'; ctx.fillRect(-9, -51, 18, 7);
+    const wave = Math.sin(time * 6) * 5;
+    ctx.fillStyle = '#f3d4b8'; ctx.fillRect(10, -40 + wave, 6, 4);
+    ctx.restore();
+  }
+
   function drawSamuraiGuard(s) {
     ctx.save();
     ctx.translate(Math.round(s.x), Math.round(s.y));
-
-    // Ayak altında nabız gibi atan kızıl ritim halkası
     const pulse = (globalTime * 1.4 + s.phase) % 1;
     ctx.strokeStyle = `rgba(255, 72, 88, ${(1 - pulse) * 0.75})`;
     ctx.lineWidth = 2;
@@ -1002,71 +1071,44 @@
     ctx.stroke();
 
     ctx.scale(s.dir, 1);
-
-    // Animasyonlu yürüyüş bacakları
     const walk = Math.sin(globalTime * 8 + s.phase) * 6;
     ctx.fillStyle = '#150d1c';
     ctx.fillRect(-10 + walk * 0.5, -18, 8, 18);
     ctx.fillRect(2 - walk * 0.5, -18, 8, 18);
 
-    // Geniş samuray hakama ve pelerin gövdesi
     ctx.fillStyle = '#241222';
     ctx.beginPath();
-    ctx.moveTo(-17, -14);
-    ctx.lineTo(-14, -48);
-    ctx.lineTo(14, -48);
-    ctx.lineTo(18, -14);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-17, -14); ctx.lineTo(-14, -48); ctx.lineTo(14, -48); ctx.lineTo(18, -14);
+    ctx.closePath(); ctx.fill();
 
-    // Kızıl omuzluk ve kuşak
     ctx.fillStyle = '#9e1b2b';
     ctx.fillRect(-16, -48, 32, 8);
     ctx.fillRect(-14, -26, 28, 4);
 
-    // Baş ve parlayan kırmızı gözler
-    ctx.fillStyle = '#120a16';
-    ctx.fillRect(-8, -60, 16, 12);
-    ctx.fillStyle = '#ff4252';
-    ctx.fillRect(1, -56, 4, 3);
-    ctx.fillRect(6, -56, 3, 3);
+    ctx.fillStyle = '#120a16'; ctx.fillRect(-8, -60, 16, 12);
+    ctx.fillStyle = '#ff4252'; ctx.fillRect(1, -56, 4, 3); ctx.fillRect(6, -56, 3, 3);
 
-    // Geniş Konik Hasır Samuray Şapkası (Kasa)
     ctx.fillStyle = '#6e1d28';
     ctx.beginPath();
-    ctx.moveTo(-26, -58);
-    ctx.lineTo(26, -58);
-    ctx.lineTo(0, -72);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#d93848';
-    ctx.fillRect(-24, -59, 48, 2);
+    ctx.moveTo(-26, -58); ctx.lineTo(26, -58); ctx.lineTo(0, -72);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d93848'; ctx.fillRect(-24, -59, 48, 2);
 
-    // Kızıl Ritim Feneri Asası
-    ctx.fillStyle = '#3b2420';
-    ctx.fillRect(16, -64, 4, 62);
-    // Fener parlaması
+    ctx.fillStyle = '#3b2420'; ctx.fillRect(16, -64, 4, 62);
     const lGlow = ctx.createRadialGradient(22, -52, 2, 22, -52, 22);
     lGlow.addColorStop(0, 'rgba(255, 70, 85, 0.85)');
     lGlow.addColorStop(1, 'rgba(255, 40, 60, 0)');
     ctx.fillStyle = lGlow;
-    ctx.beginPath();
-    ctx.arc(22, -52, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ff4d5e';
-    ctx.fillRect(18, -58, 9, 13);
-    ctx.fillStyle = '#ffd1d6';
-    ctx.fillRect(20, -55, 5, 7);
-
+    ctx.beginPath(); ctx.arc(22, -52, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff4d5e'; ctx.fillRect(18, -58, 9, 13);
+    ctx.fillStyle = '#ffd1d6'; ctx.fillRect(20, -55, 5, 7);
     ctx.restore();
   }
 
-  // Eski Öğretmen
   function drawMentor(x, y, opts = {}) {
-    const { facing = 1, beatBounce = 0, flourish = 0, katanaDrawn = false } = opts;
-
+    const { facing = 1, beatBounce = 0, flourish = 0, katanaDrawn = false, limp = 0 } = opts;
     ctx.save();
-    ctx.translate(Math.round(x), Math.round(y - beatBounce * 3));
+    ctx.translate(Math.round(x), Math.round(y - beatBounce * 3 + limp));
     ctx.scale(facing, 1);
 
     if (flourish > 0.01) {
@@ -1074,62 +1116,40 @@
       grad.addColorStop(0, `rgba(255, 215, 90, ${0.75 * flourish})`);
       grad.addColorStop(1, 'rgba(255, 180, 40, 0)');
       ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, -38, 65 * flourish, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -38, 65 * flourish, 0, Math.PI * 2); ctx.fill();
     }
 
     ctx.fillStyle = '#1c1926';
     ctx.beginPath();
-    ctx.moveTo(-18, 0);
-    ctx.lineTo(-14, -52);
-    ctx.lineTo(14, -52);
-    ctx.lineTo(20, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#a88332';
-    ctx.fillRect(-14, -28, 28, 4);
-
-    ctx.fillStyle = '#120f1a';
-    ctx.fillRect(-8, -62, 16, 12);
-    ctx.fillStyle = '#d4d0dc';
-    ctx.fillRect(-4, -53, 10, 5);
+    ctx.moveTo(-18, 0); ctx.lineTo(-14, -52); ctx.lineTo(14, -52); ctx.lineTo(20, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#a88332'; ctx.fillRect(-14, -28, 28, 4);
+    ctx.fillStyle = '#120f1a'; ctx.fillRect(-8, -62, 16, 12);
+    ctx.fillStyle = '#d4d0dc'; ctx.fillRect(-4, -53, 10, 5);
 
     ctx.fillStyle = '#8a6b38';
     ctx.beginPath();
-    ctx.moveTo(-30, -60);
-    ctx.lineTo(30, -60);
-    ctx.lineTo(0, -76);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#5c4420';
-    ctx.fillRect(-28, -61, 56, 3);
+    ctx.moveTo(-30, -60); ctx.lineTo(30, -60); ctx.lineTo(0, -76);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5c4420'; ctx.fillRect(-28, -61, 56, 3);
 
     if (katanaDrawn) {
       ctx.save();
       ctx.translate(12, -36);
       ctx.rotate(-0.12);
-      ctx.fillStyle = '#222';
-      ctx.fillRect(-10, -2, 12, 4);
-      ctx.fillStyle = '#d4af37';
-      ctx.fillRect(2, -5, 3, 10);
-      ctx.shadowColor = '#d8f3ff';
-      ctx.shadowBlur = 12;
-      ctx.fillStyle = '#f0f8ff';
-      ctx.fillRect(5, -2, 68, 3);
+      ctx.fillStyle = '#222'; ctx.fillRect(-10, -2, 12, 4);
+      ctx.fillStyle = '#d4af37'; ctx.fillRect(2, -5, 3, 10);
+      ctx.shadowColor = '#d8f3ff'; ctx.shadowBlur = 12;
+      ctx.fillStyle = '#f0f8ff'; ctx.fillRect(5, -2, 68, 3);
       ctx.restore();
     }
-
     ctx.restore();
   }
 
-  // 3. Komutan
   function drawCommander(x, y, opts = {}) {
     const { beatBounce = 0, pose = 'idle' } = opts;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y - beatBounce * 5));
-
     let lean = 0;
     if (pose === 'left') lean = -0.1;
     if (pose === 'right') lean = 0.1;
@@ -1137,87 +1157,35 @@
 
     ctx.fillStyle = '#3d0c16';
     ctx.beginPath();
-    ctx.moveTo(-28, 0);
-    ctx.lineTo(-22, -74);
-    ctx.lineTo(24, -74);
-    ctx.lineTo(34, 0);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-28, 0); ctx.lineTo(-22, -74); ctx.lineTo(24, -74); ctx.lineTo(34, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#120a14'; ctx.fillRect(-18, -72, 36, 52);
+    ctx.fillStyle = '#9e1b2b'; ctx.fillRect(-26, -74, 14, 12); ctx.fillRect(12, -74, 14, 12);
 
-    ctx.fillStyle = '#120a14';
-    ctx.fillRect(-18, -72, 36, 52);
-    ctx.fillStyle = '#9e1b2b';
-    ctx.fillRect(-26, -74, 14, 12);
-    ctx.fillRect(12, -74, 14, 12);
-
-    ctx.fillStyle = '#140c18';
-    ctx.fillRect(-14, -92, 28, 20);
+    ctx.fillStyle = '#140c18'; ctx.fillRect(-14, -92, 28, 20);
     ctx.fillStyle = '#e03140';
     ctx.beginPath();
     ctx.moveTo(-18, -94); ctx.lineTo(-6, -86); ctx.lineTo(6, -86); ctx.lineTo(18, -94);
     ctx.lineTo(10, -104); ctx.lineTo(0, -92); ctx.lineTo(-10, -104);
-    ctx.closePath();
-    ctx.fill();
+    ctx.closePath(); ctx.fill();
 
     ctx.fillStyle = '#ff5757';
-    ctx.fillRect(-8, -82, 5, 3);
-    ctx.fillRect(3, -82, 5, 3);
-
+    ctx.fillRect(-8, -82, 5, 3); ctx.fillRect(3, -82, 5, 3);
     ctx.restore();
   }
 
-  // Kız Kardeş (Mühürlü Fener Çemberinde)
-  function drawSisterInRing(x, y, time) {
-    ctx.save();
-    ctx.translate(Math.round(x), Math.round(y + Math.sin(time * 2.2) * 5));
-
-    const grad = ctx.createRadialGradient(0, -28, 10, 0, -28, 56);
-    grad.addColorStop(0, 'rgba(255, 225, 130, 0.35)');
-    grad.addColorStop(1, 'rgba(255, 180, 60, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, -28, 56, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(255, 215, 110, 0.85)';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(0, -28, 38, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(255, 215, 110, 0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.arc(0, -28, 45, time * 0.6, time * 0.6 + Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = '#4a2545';
-    ctx.fillRect(-10, -34, 20, 26);
-    ctx.fillStyle = '#f3d4b8';
-    ctx.fillRect(-7, -48, 14, 13);
-    ctx.fillStyle = '#181224';
-    ctx.fillRect(-9, -51, 18, 7);
-    const wave = Math.sin(time * 6) * 5;
-    ctx.fillStyle = '#f3d4b8';
-    ctx.fillRect(10, -40 + wave, 6, 4);
-
-    ctx.restore();
-  }
-
-  function drawDialogueBox(speaker, text, hint = 'Devam: Boşluk / Tıkla') {
-    const bx = 70, by = H - 118, bw = W - 140, bh = 98;
+  function drawDialogueBox(speaker, text, hint = 'Devam: Space / Enter / Tıkla') {
+    const bx = 66, by = H - 118, bw = W - 132, bh = 98;
     ctx.save();
     ctx.fillStyle = 'rgba(10, 8, 18, 0.92)';
     ctx.strokeStyle = 'rgba(245, 185, 66, 0.65)';
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, 12);
-    ctx.fill();
-    ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = speaker === '3. Komutan' ? '#ff5c6c' : (speaker === 'Eski Öğretmen' ? '#f5b942' : '#5ce1e6');
+    const color = speaker === '3. Komutan' ? '#ff5c6c'
+      : (speaker === 'Eski Öğretmen' ? '#f5b942'
+      : (speaker === 'Kız Kardeş' ? '#ff85b3' : '#5ce1e6'));
+    ctx.fillStyle = color;
     ctx.font = 'bold 16px "Segoe UI", sans-serif';
     ctx.fillText(speaker, bx + 22, by + 27);
 
@@ -1226,7 +1194,7 @@
     wrapText(ctx, text, bx + 22, by + 52, bw - 44, 21);
 
     if (hint) {
-      ctx.fillStyle = 'rgba(245, 185, 66, 0.75)';
+      ctx.fillStyle = 'rgba(245, 185, 66, 0.78)';
       ctx.font = '12px "Segoe UI", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(hint, bx + bw - 18, by + bh - 10);
@@ -1237,114 +1205,602 @@
 
   function wrapText(context, text, x, y, maxWidth, lineHeight) {
     const words = text.split(' ');
-    let line = '';
-    let cy = y;
+    let line = '', cy = y;
     for (let i = 0; i < words.length; i++) {
       const testLine = line + words[i] + ' ';
       if (context.measureText(testLine).width > maxWidth && i > 0) {
         context.fillText(line.trim(), x, cy);
         line = words[i] + ' ';
         cy += lineHeight;
-      } else {
-        line = testLine;
-      }
+      } else line = testLine;
     }
     context.fillText(line.trim(), x, cy);
   }
 
   /* =========================================================================
-     5. SAHNE 0: ANA EKRAN (TITLE)
+     5. SAHNE 0: GİRİŞ EKRANI (TITLE)
      ========================================================================= */
   function renderTitle(dt) {
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#0d091c');
-    sky.addColorStop(0.55, '#2b122b');
-    sky.addColorStop(1, '#5e1a28');
+    sky.addColorStop(0, '#130b24');
+    sky.addColorStop(0.5, '#3b1530');
+    sky.addColorStop(1, '#7a252d');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = 'rgba(255, 232, 190, 0.9)';
+    // Gün batımı güneşi
+    const sunGrad = ctx.createRadialGradient(W * 0.5, 310, 15, W * 0.5, 310, 150);
+    sunGrad.addColorStop(0, 'rgba(255, 215, 130, 0.88)');
+    sunGrad.addColorStop(0.5, 'rgba(235, 95, 70, 0.35)');
+    sunGrad.addColorStop(1, 'rgba(200, 40, 50, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath(); ctx.arc(W * 0.5, 310, 150, 0, Math.PI * 2); ctx.fill();
+
+    // Uzak dağlar
+    ctx.fillStyle = '#1b0f22';
     ctx.beginPath();
-    ctx.arc(W * 0.78, 120, 46, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(0, 420); ctx.lineTo(180, 310); ctx.lineTo(390, 380);
+    ctx.lineTo(620, 290); ctx.lineTo(820, 365); ctx.lineTo(W, 320);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
 
-    drawCastleSilhouette(W * 0.78, 360, 1.15);
+    // Dojo çatısı silueti
+    ctx.fillStyle = '#0d0814';
+    ctx.fillRect(0, 410, W, H - 410);
 
-    ctx.fillStyle = '#0c0814';
-    ctx.fillRect(0, 392, W, H - 392);
-
-    drawLantern(115, 68, Math.sin(globalTime * 1.6) * 0.08);
-    drawLantern(W - 115, 68, Math.sin(globalTime * 1.6 + 1.2) * 0.08);
-
+    drawLantern(120, 68, Math.sin(globalTime * 1.6) * 0.08);
+    drawLantern(W - 120, 68, Math.sin(globalTime * 1.6 + 1.2) * 0.08);
     updateAndDrawPetals(dt);
+
+    // Parlayan Kolye Amblemi
+    drawNecklaceIcon(W / 2, 92, 1.55, Math.sin(globalTime * 3.5) * 0.5 + 0.5);
 
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f5b942';
-    ctx.font = 'bold 52px Georgia, serif';
-    ctx.shadowColor = 'rgba(200, 35, 51, 0.7)';
+    ctx.font = 'bold 54px Georgia, serif';
+    ctx.shadowColor = 'rgba(200, 35, 51, 0.75)';
     ctx.shadowBlur = 18;
-    ctx.fillText('RİTİM SAMURAYLARI', W / 2, 138);
+    ctx.fillText('RİTİM SAMURAYLARI', W / 2, 178);
     ctx.shadowBlur = 0;
 
-    ctx.fillStyle = '#f3e7d3';
-    ctx.font = 'italic 19px Georgia, serif';
-    ctx.fillText('Bölüm 1 Demosu — v1.0.1', W / 2, 174);
-
-    // 2 Cümlelik Dünya Kuralı
-    ctx.fillStyle = 'rgba(244, 239, 230, 0.88)';
-    ctx.font = '14.5px "Segoe UI", sans-serif';
-    ctx.fillText('Bu topraklarda samurayların ruhu çelikte değil, ritimdedir.', W / 2, 214);
-    ctx.fillText('Uyumlu dans hem onur hem kadim güç taşır.', W / 2, 236);
+    ctx.fillStyle = '#f5e6d3';
+    ctx.font = 'italic 20px Georgia, serif';
+    ctx.fillText('Çeliğin Değil, Ritmin Konuştuğu Topraklar', W / 2, 214);
 
     // Kontrol Özeti
     ctx.fillStyle = 'rgba(12, 9, 20, 0.8)';
-    ctx.strokeStyle = 'rgba(245, 185, 66, 0.38)';
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.36)';
     ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - 295, 260, 590, 76, 12);
-    ctx.fill();
-    ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(W / 2 - 320, 255, 640, 82, 12); ctx.fill(); ctx.stroke();
 
-    ctx.fillStyle = '#e6deef';
+    ctx.fillStyle = '#eae2f2';
     ctx.font = '14px "Segoe UI", sans-serif';
-    ctx.fillText('Platform:  A / D veya ← / → (Hareket)   •   W / ↑ / Boşluk (Zıpla)', W / 2, 290);
-    ctx.fillText('Ritim Düellosu:  A S W D  veya  ← ↓ ↑ →', W / 2, 318);
+    ctx.fillText('Hareket: A / D veya Ok Tuşları   •   Zıplama: W / Space / Yukarı Ok', W / 2, 286);
+    ctx.fillText('Ritim: W A S D veya Ok Tuşları   •   İleri: Space / Enter', W / 2, 316);
 
-    // Ana Buton: OYUNA BAŞLA
+    // Başla Butonu
     const pulse = 1 + Math.sin(globalTime * 4) * 0.02;
     ctx.save();
-    ctx.translate(W / 2, 392);
+    ctx.translate(W / 2, 400);
     ctx.scale(pulse, pulse);
     ctx.fillStyle = '#c82333';
     ctx.strokeStyle = '#f5b942';
     ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(-130, -27, 260, 54, 12);
-    ctx.fill();
-    ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-135, -28, 270, 56, 12); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff';
     ctx.font = 'bold 20px "Segoe UI", sans-serif';
-    ctx.fillText('OYUNA BAŞLA', 0, 7);
+    ctx.fillText('Oyuna Başla', 0, 7);
     ctx.restore();
-
-    // Hızlı test butonu
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - 130, 432, 260, 36, 10);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#e5dccb';
-    ctx.font = '14px "Segoe UI", sans-serif';
-    ctx.fillText('Doğrudan Ritim Düellosuna Atla', W / 2, 455);
-
     ctx.restore();
   }
 
   /* =========================================================================
-     6. SAHNE 1: SİSLİ ORMAN VE KAPANMIŞ KÖY (PLATFORMER + RİTİM BARI)
+     6. YENİ: PROLOG — GÜN BATIMI DOJOSU, BASKIN & GECE SAHNESİ
+     ========================================================================= */
+  const WARMUP_BPM = 96;
+  const WARMUP_BEAT = 60 / WARMUP_BPM; // 0.625s
+  const LANE_X = [360, 440, 520, 600];
+  const LANE_COLORS = ['#ff5c8a', '#5ce1e6', '#72ef7b', '#f5b942'];
+  const LANE_SYMBOLS = ['←', '↓', '↑', '→'];
+  const LANE_HINTS = ['A / ←', 'S / ↓', 'W / ↑', 'D / →'];
+
+  const prologIntroLines = [
+    { speaker: 'Kız Kardeş', text: 'Yine iki sol ayakla gelmişsin. Bu tempoyu tutturamazsan akşamki pirinci sen yıkarsın.' },
+    { speaker: 'Kahraman', text: 'İzle de gör! Bu sefer ritmi yakalayıp pirinci sana yıkatacağım.' }
+  ];
+
+  const prologNightLines = [
+    { speaker: 'Kahraman', text: 'Sen... kız kardeşimin yıllar önce anlattığı eski hocası mısın? Burada ne arıyorsun?' },
+    { speaker: 'Eski Öğretmen', text: 'Dağın eteğinden gürültüyü duydum, yetişmeye çalıştım ama bu yaşlı bacaklar eskisi gibi koşmuyor.' },
+    { speaker: 'Eski Öğretmen', text: 'Kaleye giden gizli yolu biliyorum. Ama önce şunu aklına kazı: Sadece vuruşlara odaklanırsan çabuk yorulursun evlat. Asıl güç, ritmin içindeki boşluklardadır.' }
+  ];
+
+  const prolog = {
+    phase: 'WORLD_RULE', // WORLD_RULE -> INTRO_DIALOG -> MOVE -> WARMUP -> RAID -> NIGHT
+    dialogIdx: 0,
+    groundY: 448,
+    hero: { x: 140, y: 448, vx: 0, vy: 0, facing: 1, grounded: true, jumpBuffer: 0, runPhase: 0, pose: 'idle', poseTimer: 0, hasNecklace: false },
+    sister: { x: 740, y: 448, pose: 'idle', poseTimer: 0 },
+    platforms: [
+      { x: 270, y: 392, w: 125, h: 14 },
+      { x: 445, y: 342, w: 125, h: 14 }
+    ],
+    matX: 610,
+    // Phase 0B: Warmup
+    warmupStart: 0,
+    lastBeat: -1,
+    notes: [],
+    laneFlash: [0, 0, 0, 0],
+    sisterCheer: { text: '', timer: 0 },
+    // Phase 0C: Raid
+    raidTimer: 0,
+    shakeTimer: 0,
+    doorBroken: false,
+    commanderX: 990,
+    shockRadius: 0,
+    shockActive: false,
+    sisterTrapped: false,
+    sisterRingX: 740,
+    necklaceDropped: false,
+    necklaceCollected: false,
+    necklaceY: 390,
+    // Phase 0D: Night
+    nightFade: 0, // 0 sunset -> 1 moonlit night
+    mentorX: -40
+  };
+
+  function buildWarmupChart() {
+    const arr = [];
+    const seq = [
+      [4, 0], [6, 3], [8, 1], [10, 2],
+      [12, 0], [13, 1], [14, 2], [15, 3],
+      [18, 3], [19, 2], [20, 1], [21, 0],
+      [24, 0], [25, 2], [26, 1], [27, 3],
+      [28, 2], [29, 3], [30, 1], [31, 0]
+    ];
+    seq.forEach(([b, l]) => arr.push({ beat: b, time: b * WARMUP_BEAT, lane: l, hit: false, missed: false }));
+    return arr;
+  }
+
+  function resetProlog() {
+    audio.stopAllMusic();
+    audio.resetMusicBus();
+    prolog.phase = 'WORLD_RULE';
+    prolog.dialogIdx = 0;
+    Object.assign(prolog.hero, {
+      x: 140, y: prolog.groundY, vx: 0, vy: 0, facing: 1,
+      grounded: true, jumpBuffer: 0, runPhase: 0, pose: 'idle', poseTimer: 0, hasNecklace: false
+    });
+    prolog.sister = { x: 740, y: prolog.groundY, pose: 'idle', poseTimer: 0 };
+    prolog.notes = [];
+    prolog.lastBeat = -1;
+    prolog.sisterCheer.timer = 0;
+    prolog.raidTimer = 0;
+    prolog.shakeTimer = 0;
+    prolog.doorBroken = false;
+    prolog.commanderX = 990;
+    prolog.shockRadius = 0;
+    prolog.shockActive = false;
+    prolog.sisterTrapped = false;
+    prolog.sisterRingX = 740;
+    prolog.necklaceDropped = false;
+    prolog.necklaceCollected = false;
+    prolog.necklaceY = 390;
+    prolog.nightFade = 0;
+    prolog.mentorX = -40;
+    updateTouchUI();
+  }
+
+  function advancePrologDialogue() {
+    if (prolog.phase === 'WORLD_RULE') {
+      prolog.phase = 'INTRO_DIALOG';
+      prolog.dialogIdx = 0;
+    } else if (prolog.phase === 'INTRO_DIALOG') {
+      prolog.dialogIdx++;
+      if (prolog.dialogIdx >= prologIntroLines.length) {
+        prolog.phase = 'MOVE';
+        updateTouchUI();
+      }
+    } else if (prolog.phase === 'NIGHT') {
+      prolog.dialogIdx++;
+      if (prolog.dialogIdx >= prologNightLines.length && !transition.active) {
+        startTransition(STATE.PLATFORM);
+      }
+    }
+  }
+
+  function startPrologWarmup() {
+    prolog.phase = 'WARMUP';
+    prolog.hero.x = prolog.matX;
+    prolog.hero.y = prolog.groundY;
+    prolog.hero.vx = 0;
+    prolog.hero.facing = 1;
+    audio.init();
+    audio.stopAllMusic();
+    audio.resetMusicBus();
+    prolog.warmupStart = audio.now() + 0.3;
+    prolog.lastBeat = -1;
+    prolog.notes = buildWarmupChart();
+    prolog.sisterCheer = { text: 'Haydi, tempoyu yakala!', timer: 2.2 };
+    updateTouchUI();
+  }
+
+  function handlePrologWarmupInput(lane) {
+    prolog.laneFlash[lane] = 1;
+    const poses = ['left', 'down', 'up', 'right'];
+    prolog.hero.pose = poses[lane];
+    prolog.hero.poseTimer = 0.24;
+
+    const elapsed = audio.now() - prolog.warmupStart;
+    let best = null, bestDiff = Infinity;
+    for (const n of prolog.notes) {
+      if (n.hit || n.missed || n.lane !== lane) continue;
+      const diff = Math.abs(n.time - elapsed);
+      if (diff < 0.26 && diff < bestDiff) { // Yeni oyuncular için geniş, affedici pencere
+        best = n; bestDiff = diff;
+      }
+    }
+    if (!best) return;
+    best.hit = true;
+    audio.playSFX(bestDiff < 0.12 ? 'hit_perfect' : 'hit_good');
+    const cheers = ['Harika!', 'Ritmi yakaladın!', 'İşte böyle!', 'Çok iyi!'];
+    prolog.sisterCheer = { text: cheers[Math.floor(Math.random() * cheers.length)], timer: 0.9 };
+  }
+
+  function updateProlog(dt) {
+    if (prolog.shakeTimer > 0) prolog.shakeTimer = Math.max(0, prolog.shakeTimer - dt);
+    if (prolog.sisterCheer.timer > 0) prolog.sisterCheer.timer -= dt;
+    for (let i = 0; i < 4; i++) prolog.laneFlash[i] = Math.max(0, prolog.laneFlash[i] - dt * 5);
+
+    if (prolog.phase === 'MOVE') {
+      const h = prolog.hero;
+      const moveLeft = keys.ArrowLeft || keys.KeyA || touchState.left;
+      const moveRight = keys.ArrowRight || keys.KeyD || touchState.right;
+      if (moveLeft) { h.vx = -260; h.facing = -1; }
+      else if (moveRight) { h.vx = 260; h.facing = 1; }
+      else { h.vx *= 0.78; if (Math.abs(h.vx) < 8) h.vx = 0; }
+
+      if (h.jumpBuffer > 0) h.jumpBuffer -= dt;
+      if (h.jumpBuffer > 0 && h.grounded) {
+        h.vy = -560; h.grounded = false; h.jumpBuffer = 0;
+        audio.playSFX('jump');
+      }
+
+      h.vy += 1400 * dt;
+      const prevY = h.y;
+      h.x += h.vx * dt;
+      h.y += h.vy * dt;
+      h.x = Math.max(60, Math.min(680, h.x));
+
+      h.grounded = false;
+      if (h.vy >= 0) {
+        for (const p of prolog.platforms) {
+          if (h.x + 12 > p.x && h.x - 12 < p.x + p.w && prevY <= p.y + 6 && h.y >= p.y) {
+            h.y = p.y; h.vy = 0; h.grounded = true; break;
+          }
+        }
+      }
+      if (h.y >= prolog.groundY) { h.y = prolog.groundY; h.vy = 0; h.grounded = true; }
+      if (Math.abs(h.vx) > 20 && h.grounded) h.runPhase += dt * 13;
+
+      // Parlayan ritim matına ulaşınca ısınma başlar
+      if (h.grounded && Math.abs(h.x - prolog.matX) < 38) {
+        startPrologWarmup();
+      }
+    } else if (prolog.phase === 'WARMUP') {
+      const elapsed = audio.now() - prolog.warmupStart;
+      const targetBeat = Math.floor(elapsed / WARMUP_BEAT + 2);
+
+      // Neşeli 96 BPM dojo ısınma müziği
+      if (audio.ctx) {
+        for (let b = prolog.lastBeat + 1; b <= targetBeat; b++) {
+          if (b < 0 || b >= 34) continue;
+          const bt = prolog.warmupStart + b * WARMUP_BEAT;
+          if (b % 4 === 0) audio.playTaiko(bt, 0.35, 130);
+          if (b % 2 === 1) audio.playHyoshigi(bt, 0.16);
+          const mn = audio.dojoMelody[b % audio.dojoMelody.length];
+          if (mn) audio.playKoto(audio.dojoNotes[mn], bt, 0.45, 0.2);
+          if (b % 2 === 0) {
+            prolog.sister.pose = (b % 4 === 0) ? 'left' : 'right';
+            prolog.sister.poseTimer = 0.25;
+          }
+          prolog.lastBeat = b;
+        }
+      }
+
+      for (const n of prolog.notes) {
+        if (!n.hit && !n.missed && elapsed - n.time > 0.26) n.missed = true;
+      }
+
+      if (prolog.hero.poseTimer > 0) { prolog.hero.poseTimer -= dt; if (prolog.hero.poseTimer <= 0) prolog.hero.pose = 'idle'; }
+      if (prolog.sister.poseTimer > 0) { prolog.sister.poseTimer -= dt; if (prolog.sister.poseTimer <= 0) prolog.sister.pose = 'idle'; }
+
+      // Isınma bittiğinde 3. Komutan baskını başlar!
+      if (elapsed >= 34 * WARMUP_BEAT) {
+        prolog.phase = 'RAID';
+        prolog.raidTimer = 0;
+        prolog.doorBroken = true;
+        prolog.shakeTimer = 0.45;
+        audio.stopAllMusic();
+        audio.playSFX('door_blast');
+        updateTouchUI();
+      }
+    } else if (prolog.phase === 'RAID') {
+      prolog.raidTimer += dt;
+      // 0..1.4s: Komutan içeri girer
+      if (prolog.commanderX > 790) prolog.commanderX -= dt * 190;
+      // 1.5s: Kızıl ritim şok dalgası kahramanı diz çöktürür
+      if (prolog.raidTimer > 1.4 && !prolog.shockActive) {
+        prolog.shockActive = true;
+        prolog.shockRadius = 12;
+        prolog.shakeTimer = 0.35;
+        prolog.hero.pose = 'kneel';
+        audio.playSFX('shockwave');
+      }
+      if (prolog.shockActive && prolog.shockRadius < 380) {
+        prolog.shockRadius += dt * 440;
+      }
+      if (prolog.raidTimer > 1.55 && prolog.hero.x > 460) {
+        prolog.hero.x -= dt * 210;
+      }
+      // 2.5s: Kız kardeşi fener çemberine alır ve geri çekilir
+      if (prolog.raidTimer > 2.4) {
+        prolog.sisterTrapped = true;
+      }
+      if (prolog.raidTimer > 3.2) {
+        prolog.commanderX += dt * 165;
+        prolog.sisterRingX += dt * 165;
+        if (!prolog.necklaceDropped) {
+          prolog.necklaceDropped = true;
+          audio.playSFX('chime');
+        }
+      }
+      if (prolog.necklaceDropped && prolog.necklaceY < prolog.groundY - 12) {
+        prolog.necklaceY += dt * 140;
+      }
+      // 5.2s: Kahraman kolyeyi alır, geceye geçilir
+      if (prolog.raidTimer > 5.0 && !prolog.necklaceCollected) {
+        prolog.necklaceCollected = true;
+        prolog.hero.hasNecklace = true;
+        audio.playSFX('chime');
+      }
+      if (prolog.raidTimer > 5.4) {
+        prolog.nightFade = Math.min(1, prolog.nightFade + dt * 0.7);
+      }
+      if (prolog.raidTimer > 7.0) {
+        prolog.phase = 'NIGHT';
+        prolog.dialogIdx = 0;
+        prolog.hero.pose = 'idle';
+        prolog.hero.facing = -1;
+        audio.playSFX('wind');
+      }
+    } else if (prolog.phase === 'NIGHT') {
+      prolog.nightFade = 1;
+      if (prolog.mentorX < 280) prolog.mentorX += dt * 115;
+    }
+  }
+
+  function renderProlog(dt) {
+    const nf = prolog.nightFade;
+    const shakeX = prolog.shakeTimer > 0 ? (Math.random() - 0.5) * 14 : 0;
+    const shakeY = prolog.shakeTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
+
+    ctx.save();
+    ctx.translate(Math.round(shakeX), Math.round(shakeY));
+
+    // Gökyüzü: Gün Batımı -> Gece geçişi
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    if (nf < 0.5) {
+      sky.addColorStop(0, '#2a1230');
+      sky.addColorStop(0.55, '#8c2d38');
+      sky.addColorStop(1, '#e88a45');
+    } else {
+      sky.addColorStop(0, '#070818');
+      sky.addColorStop(0.6, '#141733');
+      sky.addColorStop(1, '#231e3b');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Güneş veya Dolunay
+    if (nf < 0.5) {
+      ctx.fillStyle = 'rgba(255, 225, 145, 0.85)';
+      ctx.beginPath(); ctx.arc(480, 260, 68, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(235, 240, 255, 0.85)';
+      ctx.beginPath(); ctx.arc(760, 108, 38, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Uzak Dağlar
+    ctx.fillStyle = nf < 0.5 ? '#3a1a2e' : '#0e1024';
+    ctx.beginPath();
+    ctx.moveTo(0, 448); ctx.lineTo(190, 270); ctx.lineTo(420, 360);
+    ctx.lineTo(660, 250); ctx.lineTo(860, 340); ctx.lineTo(W, 290);
+    ctx.lineTo(W, 448); ctx.closePath(); ctx.fill();
+
+    // Dojo Ahşap Sütunları & Çatı Saçağı
+    ctx.fillStyle = nf < 0.5 ? '#261418' : '#100c18';
+    ctx.fillRect(0, 0, W, 38);
+    ctx.fillRect(36, 38, 22, 410);
+    ctx.fillRect(W - 58, 38, 22, 410);
+
+    // Kırık kapı tahtaları (baskından sonra)
+    if (prolog.doorBroken) {
+      ctx.save();
+      ctx.translate(825, prolog.groundY - 6);
+      ctx.rotate(-0.18);
+      ctx.fillStyle = '#3b241d';
+      ctx.fillRect(-55, -8, 110, 14);
+      ctx.restore();
+    }
+
+    // Sallanan Kâğıt Fenerler (gece sönerler)
+    const lit = nf < 0.5;
+    drawLantern(160, 62, Math.sin(globalTime * 1.8) * 0.08, '#ffaa3b', lit);
+    drawLantern(480, 54, Math.sin(globalTime * 1.8 + 1) * 0.08, '#ffaa3b', lit);
+    drawLantern(800, 62, Math.sin(globalTime * 1.8 + 2) * 0.08, '#ffaa3b', lit);
+
+    // Ahşap Dojo Zemini
+    ctx.fillStyle = nf < 0.5 ? '#3d221c' : '#16111e';
+    ctx.fillRect(0, prolog.groundY, W, H - prolog.groundY);
+    ctx.fillStyle = nf < 0.5 ? '#6e3f2d' : '#2c233d';
+    ctx.fillRect(0, prolog.groundY, W, 4);
+
+    // Eğitim Platformları (Phase 0A MOVE)
+    if (prolog.phase === 'MOVE' || prolog.phase === 'INTRO_DIALOG') {
+      for (const p of prolog.platforms) {
+        ctx.fillStyle = '#573225'; ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = '#f5b942'; ctx.fillRect(p.x, p.y, p.w, 3);
+      }
+      // Parlayan Ritim Matı (Hedef)
+      if (prolog.phase === 'MOVE') {
+        const glow = 0.55 + Math.sin(globalTime * 5) * 0.35;
+        ctx.fillStyle = `rgba(245, 185, 66, ${glow * 0.35})`;
+        ctx.fillRect(prolog.matX - 42, prolog.groundY - 12, 84, 12);
+        ctx.strokeStyle = '#f5b942'; ctx.lineWidth = 2;
+        ctx.strokeRect(prolog.matX - 42, prolog.groundY - 12, 84, 12);
+        ctx.fillStyle = '#ffe59e';
+        ctx.font = 'bold 12px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('RİTİM MATI (Buraya Gel)', prolog.matX, prolog.groundY - 22);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    // Kiraz Çiçekleri
+    updateAndDrawPetals(dt, '#ffb7c5', nf < 0.5 ? 0.85 : 0.35, prolog.phase === 'RAID' ? 2.8 : 1);
+
+    // Karakterler
+    const h = prolog.hero;
+    let hPose = h.pose;
+    if (prolog.phase === 'MOVE') {
+      if (!h.grounded) hPose = 'jump';
+      else if (Math.abs(h.vx) > 20) hPose = 'run';
+      else hPose = 'idle';
+    }
+    drawHero(h.x, h.y, {
+      facing: h.facing,
+      pose: hPose,
+      runPhase: h.runPhase,
+      hasNecklace: h.hasNecklace,
+      glowNecklace: prolog.necklaceCollected && hPose === 'kneel'
+    });
+
+    if (prolog.phase !== 'NIGHT') {
+      if (!prolog.sisterTrapped) {
+        drawSisterFree(prolog.sister.x, prolog.sister.y, {
+          facing: -1,
+          pose: prolog.sister.pose,
+          beatBounce: prolog.phase === 'WARMUP' ? Math.abs(Math.sin(globalTime * 5)) * 0.6 : 0.2
+        });
+      } else if (prolog.sisterRingX < W + 70) {
+        drawSisterInRing(prolog.sisterRingX, prolog.groundY - 50, globalTime);
+      }
+    }
+
+    if (prolog.phase === 'RAID' && prolog.commanderX < W + 90) {
+      drawCommander(prolog.commanderX, prolog.groundY);
+    }
+
+    // Kızıl Ritim Şok Dalgası
+    if (prolog.shockActive && prolog.shockRadius < 370) {
+      ctx.strokeStyle = `rgba(255, 65, 85, ${1 - prolog.shockRadius / 370})`;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(prolog.commanderX - 20, prolog.groundY - 40, prolog.shockRadius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Yere düşen parlayan kolye
+    if (prolog.necklaceDropped && !prolog.necklaceCollected) {
+      drawNecklaceIcon(640, prolog.necklaceY, 1.25, Math.sin(globalTime * 6) * 0.5 + 0.5);
+    }
+
+    // Gece Sahnesinde Eski Öğretmen (hafif topallama yürüyüşü)
+    if (prolog.phase === 'NIGHT') {
+      const limp = prolog.mentorX < 278 ? Math.abs(Math.sin(globalTime * 7)) * 4 : 0;
+      drawMentor(prolog.mentorX, prolog.groundY, { facing: 1, limp });
+    }
+
+    // Phase 0B: Isınma Ritim Paneli
+    if (prolog.phase === 'WARMUP') {
+      const elapsed = audio.now() - prolog.warmupStart;
+      ctx.save();
+      ctx.fillStyle = 'rgba(18, 10, 22, 0.62)';
+      ctx.strokeStyle = 'rgba(245, 185, 66, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(LANE_X[0] - 42, 60, 324, 270, 12); ctx.fill(); ctx.stroke();
+
+      for (let i = 0; i < 4; i++) {
+        const rx = LANE_X[i], fl = prolog.laneFlash[i];
+        ctx.save(); ctx.translate(rx, 98);
+        ctx.fillStyle = fl > 0 ? LANE_COLORS[i] : 'rgba(255,255,255,0.1)';
+        ctx.strokeStyle = LANE_COLORS[i]; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(-23, -23, 46, 46, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = fl > 0 ? '#111' : '#fff';
+        ctx.font = 'bold 22px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(LANE_SYMBOLS[i], 0, 8);
+        ctx.fillStyle = 'rgba(255,240,210,0.9)'; ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.fillText(LANE_HINTS[i], 0, 38);
+        ctx.restore();
+      }
+
+      for (const n of prolog.notes) {
+        if (n.hit || n.missed) continue;
+        const ny = 98 + (n.time - elapsed) * 260;
+        if (ny < 60 || ny > 325) continue;
+        ctx.save(); ctx.translate(LANE_X[n.lane], ny);
+        ctx.fillStyle = LANE_COLORS[n.lane];
+        ctx.strokeStyle = '#120a18'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-20, -20, 40, 40, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#120a18'; ctx.font = 'bold 20px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(LANE_SYMBOLS[n.lane], 0, 7);
+        ctx.restore();
+      }
+
+      if (prolog.sisterCheer.timer > 0) {
+        ctx.fillStyle = '#ffe59e';
+        ctx.font = 'bold 22px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(prolog.sisterCheer.text, W / 2, 365);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore(); // sarsıntı sonu
+
+    // Phase 0A: Dünya Kuralı Açılış Perdesi
+    if (prolog.phase === 'WORLD_RULE') {
+      ctx.fillStyle = 'rgba(7, 5, 14, 0.84)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f5b942';
+      ctx.font = 'italic 22px Georgia, serif';
+      ctx.fillText('Bu topraklarda samurayların ruhu çelikte değil, ritimdedir.', W / 2, 225);
+      ctx.fillStyle = '#f4efe6';
+      ctx.font = '18px Georgia, serif';
+      ctx.fillText('Uyumlu bir dans yalnızca onur kazandırmaz; doğayı ve iradeyi harekete geçiren kadim bir güç taşır.', W / 2, 268);
+      ctx.fillStyle = 'rgba(245, 185, 66, 0.8)';
+      ctx.font = '13px "Segoe UI", sans-serif';
+      ctx.fillText('Devam etmek için Space / Enter veya Tıkla', W / 2, 345);
+      ctx.restore();
+    } else if (prolog.phase === 'INTRO_DIALOG') {
+      const line = prologIntroLines[prolog.dialogIdx];
+      drawDialogueBox(line.speaker, line.text);
+    } else if (prolog.phase === 'MOVE') {
+      ctx.fillStyle = 'rgba(10, 8, 18, 0.78)';
+      ctx.beginPath(); ctx.roundRect(18, 16, 365, 42, 10); ctx.fill();
+      ctx.fillStyle = '#f5b942'; ctx.font = 'bold 13px "Segoe UI", sans-serif';
+      ctx.fillText('DOJO EĞİTİMİ: A/D ile yürü, W/Space ile zıpla ve mata ulaş.', 30, 42);
+    } else if (prolog.phase === 'NIGHT') {
+      const line = prologNightLines[prolog.dialogIdx];
+      if (line) drawDialogueBox(line.speaker, line.text);
+    }
+  }
+
+  /* =========================================================================
+     7. BÖLÜM 1: SİSLİ ORMAN VE KAPANMIŞ KÖY (PLATFORMER + RİTİM BARI)
      ========================================================================= */
   const platformer = {
     worldW: 3200,
@@ -1355,30 +1811,26 @@
     defeated: false,
     shakeTimer: 0,
     hero: {
-      x: 110, y: 455, vx: 0, vy: 0, w: 28, h: 64,
-      facing: 1, grounded: true, coyote: 0, jumpBuffer: 0,
-      runPhase: 0, wobbleTimer: 0, invuln: 0
+      x: 110, y: 455, vx: 0, vy: 0, facing: 1, grounded: true,
+      coyote: 0, jumpBuffer: 0, runPhase: 0, wobbleTimer: 0, invuln: 0
     },
     mentor: { x: 50, y: 455, facing: 1 },
-    // Evler zemin üzerinde (x: 320..510, 1020..1210, 1680..1870, 2360..2550, çatı tepe y: 318)
     houses: [320, 1020, 1680, 2360],
-    // Platformlar evlerin kapı/TAX mühürlerinin ÖNÜNE GELMEZ: ya açık boşluklarda ya da çatıların üstünde!
     platforms: [
       { x: 590, y: 375, w: 150, h: 16, type: 'wood' },
       { x: 800, y: 315, w: 145, h: 16, type: 'stone' },
-      { x: 1045, y: 278, w: 140, h: 16, type: 'roof' }, // Ev çatısının üstünde
+      { x: 1045, y: 278, w: 140, h: 16, type: 'roof' },
       { x: 1320, y: 375, w: 160, h: 16, type: 'wood' },
       { x: 1515, y: 315, w: 130, h: 16, type: 'stone' },
-      { x: 1705, y: 278, w: 140, h: 16, type: 'roof' }, // Ev çatısının üstünde
+      { x: 1705, y: 278, w: 140, h: 16, type: 'roof' },
       { x: 1990, y: 375, w: 165, h: 16, type: 'wood' },
       { x: 2630, y: 365, w: 160, h: 16, type: 'stone' }
     ],
-    // Samuray Devriye Muhafızları (zemin ve platformlarda devriye gezer, uçlarda döner)
     guards: [],
     triggers: [
       { x: 90, fired: false, speaker: 'Eski Öğretmen', text: 'Çatıdan çatıya zıplıyoruz; belim tutulursa seni sırtımda taşımam, haberin olsun.' },
-      { x: 1050, fired: false, hum: true, speaker: 'Eski Öğretmen', text: '3. Komutan da bir zamanlar bu vadinin en zarif dansçısıydı. Lord\'un ağır yükleri ailesini elinden alınca geriye sadece öfkesinin temposu kaldı.' },
-      { x: 2180, fired: false, speaker: 'Eski Öğretmen', text: 'Unutma evlat: Sadece vuruşlara odaklanırsan yorulursun. Asıl güç, ritmin içindeki boşluklardadır.' }
+      { x: 1050, fired: false, hum: true, speaker: 'Eski Öğretmen', text: '3. Komutan da bir zamanlar bu vadinin en zarif dansçısıydı. Lord\'un borçları ailesini elinden alınca geriye sadece öfkesinin temposu kaldı.' },
+      { x: 2180, fired: false, speaker: 'Eski Öğretmen', text: 'Kale kapısı yaklaştı. Nefesini tut, ritmin boşluklarını hisset.' }
     ],
     dialogue: { active: false, speaker: '', text: '', timer: 0 },
     floatingTexts: []
@@ -1400,9 +1852,8 @@
     platformer.defeated = false;
     platformer.shakeTimer = 0;
     Object.assign(platformer.hero, {
-      x: 110, y: platformer.groundY, vx: 0, vy: 0,
-      facing: 1, grounded: true, coyote: 0, jumpBuffer: 0,
-      runPhase: 0, wobbleTimer: 0, invuln: 0
+      x: 110, y: platformer.groundY, vx: 0, vy: 0, facing: 1,
+      grounded: true, coyote: 0, jumpBuffer: 0, runPhase: 0, wobbleTimer: 0, invuln: 0
     });
     platformer.mentor.x = 50;
     platformer.mentor.y = platformer.groundY;
@@ -1410,77 +1861,52 @@
     platformer.dialogue.active = false;
     platformer.floatingTexts = [];
     initPlatformerGuards();
-    audio.stopVillageHum();
+    audio.stopAllMusic();
     audio.resetMusicBus();
   }
 
   function updatePlatformer(dt) {
     if (platformer.shakeTimer > 0) platformer.shakeTimer = Math.max(0, platformer.shakeTimer - dt);
-
-    // Yüzen yazıları güncelle
     for (let i = platformer.floatingTexts.length - 1; i >= 0; i--) {
       const ft = platformer.floatingTexts[i];
-      ft.timer -= dt;
-      ft.y -= 28 * dt;
+      ft.timer -= dt; ft.y -= 28 * dt;
       if (ft.timer <= 0) platformer.floatingTexts.splice(i, 1);
     }
-
     if (platformer.defeated) return;
 
     const h = platformer.hero;
     const moveLeft = keys.ArrowLeft || keys.KeyA || touchState.left;
     const moveRight = keys.ArrowRight || keys.KeyD || touchState.right;
-
     if (h.wobbleTimer > 0) h.wobbleTimer -= dt;
     if (h.invuln > 0) h.invuln -= dt;
 
-    const speed = 285;
     if (h.wobbleTimer <= 0) {
-      if (moveLeft) { h.vx = -speed; h.facing = -1; }
-      else if (moveRight) { h.vx = speed; h.facing = 1; }
+      if (moveLeft) { h.vx = -285; h.facing = -1; }
+      else if (moveRight) { h.vx = 285; h.facing = 1; }
       else { h.vx *= 0.78; if (Math.abs(h.vx) < 8) h.vx = 0; }
-    } else {
-      h.vx *= 0.92;
-    }
+    } else h.vx *= 0.92;
 
-    if (h.grounded) h.coyote = 0.12;
-    else h.coyote = Math.max(0, h.coyote - dt);
-
+    if (h.grounded) h.coyote = 0.12; else h.coyote = Math.max(0, h.coyote - dt);
     if (h.jumpBuffer > 0) h.jumpBuffer -= dt;
-
     if (h.jumpBuffer > 0 && h.coyote > 0) {
-      h.vy = -595;
-      h.grounded = false;
-      h.coyote = 0;
-      h.jumpBuffer = 0;
+      h.vy = -595; h.grounded = false; h.coyote = 0; h.jumpBuffer = 0;
       audio.playSFX('jump');
     }
 
     h.vy += 1450 * dt;
     const prevY = h.y;
-    h.x += h.vx * dt;
-    h.y += h.vy * dt;
-
+    h.x += h.vx * dt; h.y += h.vy * dt;
     h.x = Math.max(30, Math.min(platformer.worldW - 40, h.x));
 
     h.grounded = false;
     if (h.vy >= 0) {
       for (const p of platformer.platforms) {
         if (h.x + 12 > p.x && h.x - 12 < p.x + p.w && prevY <= p.y + 6 && h.y >= p.y) {
-          h.y = p.y;
-          h.vy = 0;
-          h.grounded = true;
-          break;
+          h.y = p.y; h.vy = 0; h.grounded = true; break;
         }
       }
     }
-
-    if (h.y >= platformer.groundY) {
-      h.y = platformer.groundY;
-      h.vy = 0;
-      h.grounded = true;
-    }
-
+    if (h.y >= platformer.groundY) { h.y = platformer.groundY; h.vy = 0; h.grounded = true; }
     if (Math.abs(h.vx) > 20 && h.grounded) h.runPhase += dt * 13;
 
     const targetMx = h.x - h.facing * 68;
@@ -1491,40 +1917,28 @@
     const targetCam = Math.max(0, Math.min(platformer.worldW - W, h.x - W * 0.36));
     platformer.cameraX += (targetCam - platformer.cameraX) * Math.min(1, dt * 6);
 
-    // Samuray Devriye Muhafızları: devriye + ritim çarpışması (-25 RİTİM)
     for (const g of platformer.guards) {
       g.x += g.dir * g.speed * dt;
       if (g.x <= g.minX) { g.x = g.minX; g.dir = 1; }
       if (g.x >= g.maxX) { g.x = g.maxX; g.dir = -1; }
 
-      // Hitbox kontrolü (şiddetsiz ritim çatışması)
       const dx = Math.abs(h.x - g.x);
       const dy = Math.abs((h.y - 30) - (g.y - 32));
       if (h.invuln <= 0 && dx < 26 && dy < 34) {
         platformer.rhythmHP = Math.max(0, platformer.rhythmHP - 25);
-        h.invuln = 1.2;
-        h.wobbleTimer = 0.32;
-        h.vx = (h.x < g.x ? -1 : 1) * 265;
-        h.vy = -255;
+        h.invuln = 1.2; h.wobbleTimer = 0.32;
+        h.vx = (h.x < g.x ? -1 : 1) * 265; h.vy = -255;
         platformer.shakeTimer = 0.22;
         audio.playSFX('rhythm_clash');
-        platformer.floatingTexts.push({
-          text: '-25 RİTİM',
-          x: h.x,
-          y: h.y - 72,
-          color: '#ff5c6c',
-          timer: 1.0
-        });
+        platformer.floatingTexts.push({ text: '-25 RİTİM', x: h.x, y: h.y - 72, color: '#ff5c6c', timer: 1.0 });
 
         if (platformer.rhythmHP <= 0) {
-          platformer.defeated = true;
-          h.vx = 0;
+          platformer.defeated = true; h.vx = 0;
           audio.fadeOutMusic(0.5);
         }
       }
     }
 
-    // Diyalog tetikleyicileri
     for (const tr of platformer.triggers) {
       if (!tr.fired && h.x >= tr.x) {
         tr.fired = true;
@@ -1532,14 +1946,12 @@
         if (tr.hum) audio.startVillageHum();
       }
     }
-
     if (platformer.dialogue.active) {
       platformer.dialogue.timer -= dt;
       if (platformer.dialogue.timer <= 0) platformer.dialogue.active = false;
     }
-
     if (h.x >= platformer.worldW - 150 && !transition.active) {
-      audio.stopVillageHum();
+      audio.stopAllMusic();
       startTransition(STATE.DUEL_INTRO);
     }
   }
@@ -1547,108 +1959,65 @@
   function renderPlatformer(dt) {
     const camX = platformer.cameraX;
     const progress = camX / (platformer.worldW - W);
-
-    // Hafif ekran sarsıntısı
     const shakeX = platformer.shakeTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
     const shakeY = platformer.shakeTimer > 0 ? (Math.random() - 0.5) * 8 : 0;
 
     ctx.save();
     ctx.translate(Math.round(shakeX), Math.round(shakeY));
 
-    // Gökyüzü
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#0c0a1d');
-    sky.addColorStop(0.6, '#231630');
-    sky.addColorStop(1, '#3b1d2f');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
+    sky.addColorStop(0, '#0c0a1d'); sky.addColorStop(0.6, '#231630'); sky.addColorStop(1, '#3b1d2f');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
-    // Ay
     ctx.fillStyle = 'rgba(255, 236, 200, 0.85)';
-    ctx.beginPath();
-    ctx.arc(760 - camX * 0.04, 105, 36, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(760 - camX * 0.04, 105, 36, 0, Math.PI * 2); ctx.fill();
 
-    // İlerledikçe büyüyen Uzak Kale Silueti
-    const castleScale = 0.45 + progress * 0.85;
-    drawCastleSilhouette(740 - camX * 0.08, 365 - progress * 10, castleScale);
+    drawCastleSilhouette(740 - camX * 0.08, 365 - progress * 10, 0.45 + progress * 0.85);
 
-    // Paralaks Sisli Çam Ağaçları
     ctx.fillStyle = '#141124';
     for (let i = 0; i < 24; i++) {
       const tx = i * 160 - (camX * 0.25) % 160;
-      ctx.beginPath();
-      ctx.moveTo(tx, 455);
-      ctx.lineTo(tx + 38, 250 + (i % 3) * 28);
-      ctx.lineTo(tx + 76, 455);
-      ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(tx, 455); ctx.lineTo(tx + 38, 250 + (i % 3) * 28); ctx.lineTo(tx + 76, 455);
+      ctx.closePath(); ctx.fill();
     }
 
-    // Dünya Koordinatları
     ctx.save();
     ctx.translate(-Math.round(camX), 0);
 
-    // Orta Arka Plan: Kapanmış Köy Evleri ve "TAX" Mühürlü Afişler
     for (const hx of platformer.houses) {
-      ctx.fillStyle = '#181326';
-      ctx.fillRect(hx, 338, 190, 117);
-      // Çatı
+      ctx.fillStyle = '#181326'; ctx.fillRect(hx, 338, 190, 117);
       ctx.fillStyle = '#251a33';
       ctx.beginPath();
-      ctx.moveTo(hx - 16, 340); ctx.lineTo(hx + 206, 340);
-      ctx.lineTo(hx + 184, 314); ctx.lineTo(hx + 6, 314);
+      ctx.moveTo(hx - 16, 340); ctx.lineTo(hx + 206, 340); ctx.lineTo(hx + 184, 314); ctx.lineTo(hx + 6, 314);
       ctx.closePath(); ctx.fill();
-      // Kapalı pencere & kapı
-      ctx.fillStyle = '#0d0a14';
-      ctx.fillRect(hx + 24, 368, 42, 34);
-      ctx.fillRect(hx + 76, 392, 26, 63);
-      // Solmuş dans festivali afişi + Kırmızı "TAX" mührü
-      ctx.fillStyle = '#d4c3a3';
-      ctx.fillRect(hx + 118, 368, 40, 48);
-      ctx.fillStyle = '#b81d2a';
-      ctx.fillRect(hx + 122, 384, 32, 14);
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 9px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('TAX', hx + 138, 394);
-      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0d0a14'; ctx.fillRect(hx + 24, 368, 42, 34); ctx.fillRect(hx + 76, 392, 26, 63);
+      ctx.fillStyle = '#d4c3a3'; ctx.fillRect(hx + 118, 368, 40, 48);
+      ctx.fillStyle = '#b81d2a'; ctx.fillRect(hx + 122, 384, 32, 14);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('TAX', hx + 138, 394); ctx.textAlign = 'left';
     }
 
-    // Ön Plan Oynanabilir Platformlar (Ev kapıları ve TAX mühürlerinden tamamen bağımsız)
     for (const p of platformer.platforms) {
       ctx.fillStyle = p.type === 'roof' ? '#3d1c2e' : (p.type === 'stone' ? '#2f3246' : '#4a3525');
       ctx.fillRect(p.x, p.y, p.w, p.h);
-      ctx.fillStyle = '#f5b942';
-      ctx.fillRect(p.x, p.y, p.w, 3);
+      ctx.fillStyle = '#f5b942'; ctx.fillRect(p.x, p.y, p.w, 3);
     }
 
-    // Zemin
-    ctx.fillStyle = '#110d1b';
-    ctx.fillRect(0, platformer.groundY, platformer.worldW, H - platformer.groundY);
-    ctx.fillStyle = '#2c203d';
-    ctx.fillRect(0, platformer.groundY, platformer.worldW, 4);
+    ctx.fillStyle = '#110d1b'; ctx.fillRect(0, platformer.groundY, platformer.worldW, H - platformer.groundY);
+    ctx.fillStyle = '#2c203d'; ctx.fillRect(0, platformer.groundY, platformer.worldW, 4);
 
-    // Kale Kapısı
     const gx = platformer.worldW - 140;
-    ctx.fillStyle = '#1c1224';
-    ctx.fillRect(gx - 30, 260, 140, 195);
-    ctx.fillStyle = '#c82333';
-    ctx.fillRect(gx - 42, 246, 164, 18);
+    ctx.fillStyle = '#1c1224'; ctx.fillRect(gx - 30, 260, 140, 195);
+    ctx.fillStyle = '#c82333'; ctx.fillRect(gx - 42, 246, 164, 18);
     const gateGrad = ctx.createRadialGradient(gx + 40, 380, 10, gx + 40, 380, 95);
-    gateGrad.addColorStop(0, 'rgba(255, 175, 70, 0.7)');
+    gateGrad.addColorStop(0, 'rgba(255, 175, 70, 0.72)');
     gateGrad.addColorStop(1, 'rgba(255, 100, 40, 0)');
-    ctx.fillStyle = gateGrad;
-    ctx.fillRect(gx - 20, 290, 120, 165);
+    ctx.fillStyle = gateGrad; ctx.fillRect(gx - 20, 290, 120, 165);
     drawLantern(gx - 25, 285, Math.sin(globalTime * 2) * 0.08);
     drawLantern(gx + 105, 285, Math.sin(globalTime * 2 + 1) * 0.08);
 
-    // Samuray Devriye Muhafızları
-    for (const g of platformer.guards) {
-      drawSamuraiGuard(g);
-    }
+    for (const g of platformer.guards) drawSamuraiGuard(g);
 
-    // Öğretmen & Kahraman
     drawMentor(platformer.mentor.x, platformer.mentor.y, {
       facing: platformer.mentor.facing,
       beatBounce: Math.abs(Math.sin(globalTime * 3.5)) * 0.4
@@ -1662,114 +2031,77 @@
     else if (Math.abs(h.vx) > 20) hPose = 'run';
 
     drawHero(h.x, h.y, {
-      facing: h.facing,
-      pose: hPose,
-      runPhase: h.runPhase,
+      facing: h.facing, pose: hPose, runPhase: h.runPhase,
       beatBounce: h.grounded && !platformer.defeated ? Math.abs(Math.sin(globalTime * 4)) * 0.35 : 0,
       flash: h.invuln > 0 && !platformer.defeated
     });
 
-    // Yüzen -25 RİTİM yazıları
     for (const ft of platformer.floatingTexts) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, ft.timer * 1.4);
-      ctx.fillStyle = ft.color;
-      ctx.font = 'bold 16px "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(ft.text, ft.x, ft.y);
-      ctx.restore();
+      ctx.save(); ctx.globalAlpha = Math.min(1, ft.timer * 1.4);
+      ctx.fillStyle = ft.color; ctx.font = 'bold 16px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
     }
-
-    ctx.restore(); // dünya transform sonu
+    ctx.restore();
 
     updateAndDrawPetals(dt, '#ffb7c5', 0.55);
 
-    // Üst Sol HUD: RİTİM BARI + Kale İlerlemesi
-    ctx.fillStyle = 'rgba(10, 8, 18, 0.82)';
-    ctx.strokeStyle = 'rgba(245, 185, 66, 0.3)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.roundRect(18, 16, 280, 74, 10);
-    ctx.fill();
-    ctx.stroke();
+    // Üst Sol HUD: Ritim Barı + Kolye Simgesi + Kale İlerlemesi
+    ctx.fillStyle = 'rgba(10, 8, 18, 0.84)';
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.32)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(18, 16, 305, 74, 10); ctx.fill(); ctx.stroke();
 
-    // Ritim Barı
-    ctx.fillStyle = '#f5b942';
-    ctx.font = 'bold 12px "Segoe UI", sans-serif';
-    ctx.fillText('RİTİM BARI', 30, 35);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#fff';
-    ctx.fillText(`${platformer.rhythmHP} / ${platformer.maxRhythmHP}`, 284, 35);
+    drawNecklaceIcon(44, 52, 1.05, Math.sin(globalTime * 4) * 0.4 + 0.5);
+
+    ctx.fillStyle = '#f5b942'; ctx.font = 'bold 12px "Segoe UI", sans-serif';
+    ctx.fillText('RİTİM BARI', 70, 35);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#fff';
+    ctx.fillText(`${platformer.rhythmHP} / ${platformer.maxRhythmHP}`, 310, 35);
     ctx.textAlign = 'left';
 
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    ctx.fillRect(30, 41, 254, 11);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(70, 41, 240, 11);
     const hpRatio = platformer.rhythmHP / platformer.maxRhythmHP;
     ctx.fillStyle = hpRatio > 0.5 ? '#5ce1e6' : (hpRatio > 0.25 ? '#f5b942' : '#ff4d5e');
-    ctx.fillRect(30, 41, Math.round(254 * hpRatio), 11);
+    ctx.fillRect(70, 41, Math.round(240 * hpRatio), 11);
 
-    // Kale Kapısı İlerlemesi
-    ctx.fillStyle = '#a89fb5';
-    ctx.font = '11px "Segoe UI", sans-serif';
-    ctx.fillText('KALE KAPISI YOLU', 30, 68);
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    ctx.fillRect(30, 73, 254, 6);
+    ctx.fillStyle = '#a89fb5'; ctx.font = '11px "Segoe UI", sans-serif';
+    ctx.fillText('KALE KAPISI YOLU', 70, 68);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(70, 73, 240, 6);
     ctx.fillStyle = '#c82333';
-    ctx.fillRect(30, 73, Math.min(254, Math.round(254 * (h.x / (platformer.worldW - 150)))), 6);
+    ctx.fillRect(70, 73, Math.min(240, Math.round(240 * (h.x / (platformer.worldW - 150)))), 6);
 
-    // Diyalog kutusu
     if (platformer.dialogue.active && !platformer.defeated) {
-      drawDialogueBox(platformer.dialogue.speaker, platformer.dialogue.text, 'Geç: E / Enter');
+      drawDialogueBox(platformer.dialogue.speaker, platformer.dialogue.text, 'Geç: Enter');
     }
+    ctx.restore();
 
-    ctx.restore(); // sarsıntı sonu
-
-    // Yenilgi & Anında Yeniden Başlama Ekranı
     if (platformer.defeated) {
-      drawDefeatOverlay('RİTİM BOZULDU', 'Dengen dağıldı. Nefes al ve tempoyu yeniden yakala.');
+      drawDefeatOverlay('RİTMİN BOZULDU', 'Dengen dağıldı. Nefes al ve tempoyu yeniden yakala.');
     }
   }
 
   function drawDefeatOverlay(title, subtitle) {
     ctx.save();
-    ctx.fillStyle = 'rgba(6, 4, 12, 0.8)';
-    ctx.fillRect(0, 0, W, H);
-
+    ctx.fillStyle = 'rgba(6, 4, 12, 0.82)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#ff5c6c';
-    ctx.font = 'bold 42px Georgia, serif';
+    ctx.fillStyle = '#ff5c6c'; ctx.font = 'bold 42px Georgia, serif';
     ctx.fillText(title, W / 2, 225);
-
-    ctx.fillStyle = '#e5dccb';
-    ctx.font = '17px "Segoe UI", sans-serif';
+    ctx.fillStyle = '#e5dccb'; ctx.font = '17px "Segoe UI", sans-serif';
     ctx.fillText(subtitle, W / 2, 268);
 
-    // Tekrar Dene (R) Butonu
-    ctx.fillStyle = '#c82333';
-    ctx.strokeStyle = '#f5b942';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - 125, 305, 250, 50, 12);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 18px "Segoe UI", sans-serif';
+    ctx.fillStyle = '#c82333'; ctx.strokeStyle = '#f5b942'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(W / 2 - 125, 305, 250, 50, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 18px "Segoe UI", sans-serif';
     ctx.fillText('Tekrar Dene (R)', W / 2, 336);
     ctx.restore();
   }
 
   /* =========================================================================
-     7. SAHNE 2: BÜYÜK SALON — 3. KOMUTAN İLE RİTİM DÜELLOSU (115 BPM)
+     8. BÖLÜM 2: BÜYÜK SALON — 3. KOMUTAN & İHANET (115 BPM)
      ========================================================================= */
   const BPM = 115;
   const BEAT_SEC = 60 / BPM;
-  const LANE_X = [360, 440, 520, 600];
   const RECEPTOR_Y = 100;
   const SCROLL_SPEED = 320;
-  const LANE_COLORS = ['#ff5c8a', '#5ce1e6', '#72ef7b', '#f5b942'];
-  const LANE_SYMBOLS = ['←', '↓', '↑', '→'];
-  const LANE_HINTS = ['A / ←', 'S / ↓', 'W / ↑', 'D / →'];
 
   const duelIntroLines = [
     { speaker: 'Kahraman', text: 'Kardeşimi bırak! Bu meseleyi eski usul, ritimle çözelim.' },
@@ -1777,74 +2109,51 @@
   ];
 
   const duel = {
-    introStep: 0,
-    startTime: 0,
-    lastScheduledBeat: -1,
-    notes: [],
-    combo: 0,
-    maxCombo: 0,
-    hits: 0,
-    totalJudgeable: 0,
-    balance: 50,
-    failed: false,
+    introStep: 0, startTime: 0, lastScheduledBeat: -1, notes: [],
+    combo: 0, maxCombo: 0, hits: 0, totalJudgeable: 0, balance: 50, failed: false,
     judgment: { text: '', color: '#fff', timer: 0 },
     banner: { text: '', timer: 0 },
     laneFlash: [0, 0, 0, 0],
-    heroPose: 'idle',
-    heroPoseTimer: 0,
-    commanderPose: 'idle',
-    commanderPoseTimer: 0,
-    mentorDash: 0,
-    crowdPauseTimer: 0,
-    climaxTriggered: false
+    heroPose: 'idle', heroPoseTimer: 0,
+    commanderPose: 'idle', commanderPoseTimer: 0,
+    mentorDash: 0, crowdPauseTimer: 0, climaxTriggered: false
   };
 
   function buildDuelChart() {
     const chart = [];
-    const add = (beat, lane, type = 'normal') => {
-      chart.push({ beat, time: beat * BEAT_SEC, lane, type, hit: false, missed: false });
-    };
+    const add = (beat, lane, type = 'normal') => chart.push({ beat, time: beat * BEAT_SEC, lane, type, hit: false, missed: false });
 
-    const partA = [
-      [4, 0], [5, 1], [6, 2], [7, 3],
-      [8, 2], [9, 1], [10, 0], [11, 1],
-      [12, 3], [13, 2], [14, 1], [15, 0],
-      [16, 0], [16.5, 3], [18, 1], [19, 2],
-      [20, 3], [21, 1], [22, 2], [23, 0],
-      [24, 0], [25, 2], [26, 1], [27, 3],
-      [28, 2], [29, 3], [30, 1], [31, 0],
-      [32, 0], [33, 1], [34, 2], [35, 3], [36, 2], [37, 1]
-    ];
-    partA.forEach(([b, l]) => add(b, l, 'normal'));
+    [
+      [4,0],[5,1],[6,2],[7,3],[8,2],[9,1],[10,0],[11,1],
+      [12,3],[13,2],[14,1],[15,0],[16,0],[16.5,3],[18,1],[19,2],
+      [20,3],[21,1],[22,2],[23,0],[24,0],[25,2],[26,1],[27,3],
+      [28,2],[29,3],[30,1],[31,0],[32,0],[33,1],[34,2],[35,3],[36,2],[37,1]
+    ].forEach(([b, l]) => add(b, l, 'normal'));
 
-    const partB = [
-      [40, 0, 'normal'], [41, 1, 'normal'], [42, 2, 'duet_setup'], [43, 3, 'duet_mentor'],
-      [46, 3, 'normal'], [47, 2, 'normal'], [48, 1, 'normal'], [49, 0, 'normal'],
-      [52, 1, 'normal'], [53, 2, 'normal'], [54, 3, 'duet_setup'], [55, 0, 'duet_mentor'],
-      [58, 0, 'normal'], [59, 3, 'normal'], [60, 1, 'normal'], [61, 2, 'normal'],
-      [64, 2, 'normal'], [65, 1, 'normal'], [66, 0, 'duet_setup'], [67, 3, 'duet_mentor'],
-      [70, 0, 'normal'], [71, 2, 'normal'], [72, 1, 'normal'], [73, 3, 'normal']
-    ];
-    partB.forEach(([b, l, t]) => add(b, l, t));
+    [
+      [40,0,'normal'],[41,1,'normal'],[42,2,'duet_setup'],[43,3,'duet_mentor'],
+      [46,3,'normal'],[47,2,'normal'],[48,1,'normal'],[49,0,'normal'],
+      [52,1,'normal'],[53,2,'normal'],[54,3,'duet_setup'],[55,0,'duet_mentor'],
+      [58,0,'normal'],[59,3,'normal'],[60,1,'normal'],[61,2,'normal'],
+      [64,2,'normal'],[65,1,'normal'],[66,0,'duet_setup'],[67,3,'duet_mentor'],
+      [70,0,'normal'],[71,2,'normal'],[72,1,'normal'],[73,3,'normal']
+    ].forEach(([b, l, t]) => add(b, l, t));
 
-    const partC = [
-      [76, 0, 'normal'], [77, 1, 'normal'], [78, 2, 'normal'], [79, 3, 'normal'],
-      [80, 3, 'normal'], [81, 2, 'normal'], [82, 1, 'normal'], [83, 0, 'normal'],
-      [84, 0, 'normal'], [84.5, 2, 'normal'], [86, 1, 'normal'], [86.5, 3, 'normal'],
-      [88, 2, 'normal'], [89, 1, 'normal'], [90, 3, 'normal'], [91, 0, 'normal'],
-      [94, 1, 'normal'], [95, 2, 'normal'], [96, 3, 'duet_setup'],
-      [98, 2, 'climax_betrayal']
-    ];
-    partC.forEach(([b, l, t]) => add(b, l, t));
+    [
+      [76,0,'normal'],[77,1,'normal'],[78,2,'normal'],[79,3,'normal'],
+      [80,3,'normal'],[81,2,'normal'],[82,1,'normal'],[83,0,'normal'],
+      [84,0,'normal'],[84.5,2,'normal'],[86,1,'normal'],[86.5,3,'normal'],
+      [88,2,'normal'],[89,1,'normal'],[90,3,'normal'],[91,0,'normal'],
+      [94,1,'normal'],[95,2,'normal'],[96,3,'duet_setup'],
+      [98,2,'climax_betrayal']
+    ].forEach(([b, l, t]) => add(b, l, t));
 
     return chart;
   }
 
   function resetDuelIntro() {
-    duel.introStep = 0;
-    duel.failed = false;
-    audio.hardCutMusic();
-    audio.resetMusicBus();
+    duel.introStep = 0; duel.failed = false;
+    audio.stopAllMusic(); audio.resetMusicBus();
   }
 
   function advanceDuelIntro() {
@@ -1854,55 +2163,38 @@
 
   function startDuel() {
     currentState = STATE.DUEL;
-    updateNavUI();
-    updateTouchUI();
-    audio.init();
-    audio.hardCutMusic();
-    audio.resetMusicBus();
-
+    updateNavUI(); updateTouchUI();
+    audio.init(); audio.stopAllMusic(); audio.resetMusicBus();
     duel.startTime = audio.now() + 0.25;
     duel.lastScheduledBeat = -1;
     duel.notes = buildDuelChart();
-    duel.combo = 0;
-    duel.maxCombo = 0;
-    duel.hits = 0;
-    duel.totalJudgeable = 0;
-    duel.balance = 50;
-    duel.failed = false;
-    duel.judgment.timer = 0;
+    duel.combo = 0; duel.maxCombo = 0; duel.hits = 0; duel.totalJudgeable = 0;
+    duel.balance = 50; duel.failed = false; duel.judgment.timer = 0;
     duel.banner = { text: '3. KOMUTAN İLE RİTİM DÜELLOSU!', timer: 2.6 };
-    duel.mentorDash = 0;
-    duel.crowdPauseTimer = 0;
-    duel.climaxTriggered = false;
+    duel.mentorDash = 0; duel.crowdPauseTimer = 0; duel.climaxTriggered = false;
   }
 
   function scheduleDuelAudio(elapsed) {
     if (!audio.ctx || duel.climaxTriggered || duel.failed) return;
     const targetBeat = Math.floor(elapsed / BEAT_SEC + 2);
-
     for (let b = duel.lastScheduledBeat + 1; b <= targetBeat; b++) {
       if (b < 0 || b >= 98) continue;
-      const beatTime = duel.startTime + b * BEAT_SEC;
-
-      if (b % 4 === 0) audio.playTaiko(beatTime, 0.65, 118);
-      else if (b % 4 === 2) audio.playTaiko(beatTime, 0.48, 95);
-      else if (b >= 76) audio.playTaiko(beatTime, 0.35, 105);
-
-      if (b % 2 === 1) audio.playHyoshigi(beatTime, 0.22);
+      const bt = duel.startTime + b * BEAT_SEC;
+      if (b % 4 === 0) audio.playTaiko(bt, 0.65, 118);
+      else if (b % 4 === 2) audio.playTaiko(bt, 0.48, 95);
+      else if (b >= 76) audio.playTaiko(bt, 0.35, 105);
+      if (b % 2 === 1) audio.playHyoshigi(bt, 0.22);
 
       const melName = audio.mentorMelody[b % audio.mentorMelody.length];
       if (melName && b >= 2) {
-        const freq = audio.notes[melName];
-        audio.playShamisen(freq, beatTime, 0.38, b >= 76 ? 0.3 : 0.23);
-        if (b % 4 === 0) audio.playShamisen(audio.notes.D2, beatTime, 0.55, 0.28);
-        else if (b % 4 === 2) audio.playShamisen(audio.notes.A2, beatTime, 0.45, 0.22);
+        audio.playShamisen(audio.notes[melName], bt, 0.38, b >= 76 ? 0.3 : 0.23);
+        if (b % 4 === 0) audio.playShamisen(audio.notes.D2, bt, 0.55, 0.28);
+        else if (b % 4 === 2) audio.playShamisen(audio.notes.A2, bt, 0.45, 0.22);
       }
-
       if (b % 2 === 0) {
         duel.commanderPose = (b % 4 === 0) ? 'left' : 'right';
         duel.commanderPoseTimer = 0.22;
       }
-
       duel.lastScheduledBeat = b;
     }
   }
@@ -1910,28 +2202,18 @@
   function handleRhythmInput(lane) {
     duel.laneFlash[lane] = 1;
     const poses = ['left', 'down', 'up', 'right'];
-    duel.heroPose = poses[lane];
-    duel.heroPoseTimer = 0.22;
+    duel.heroPose = poses[lane]; duel.heroPoseTimer = 0.22;
 
     const elapsed = audio.now() - duel.startTime;
-    let best = null;
-    let bestDiff = Infinity;
+    let best = null, bestDiff = Infinity;
     for (const n of duel.notes) {
       if (n.hit || n.missed || n.lane !== lane) continue;
       if (n.type === 'duet_mentor' || n.type === 'climax_betrayal') continue;
       const diff = Math.abs(n.time - elapsed);
-      if (diff < 0.195 && diff < bestDiff) {
-        best = n;
-        bestDiff = diff;
-      }
+      if (diff < 0.195 && diff < bestDiff) { best = n; bestDiff = diff; }
     }
-
     if (!best) return;
-
-    best.hit = true;
-    duel.totalJudgeable++;
-    duel.hits++;
-    duel.combo++;
+    best.hit = true; duel.totalJudgeable++; duel.hits++; duel.combo++;
     if (duel.combo > duel.maxCombo) duel.maxCombo = duel.combo;
 
     if (bestDiff <= 0.085) {
@@ -1939,7 +2221,7 @@
       duel.balance = Math.min(100, duel.balance + 3.2);
       audio.playSFX('hit_perfect');
     } else {
-      duel.judgment = { text: 'İYİ!', color: '#5ce1e6', timer: 0.65 };
+      duel.judgment = { text: 'İYİ', color: '#5ce1e6', timer: 0.65 };
       duel.balance = Math.min(100, duel.balance + 1.8);
       audio.playSFX('hit_good');
     }
@@ -1947,14 +2229,12 @@
 
   function updateDuel(dt) {
     if (duel.failed) return;
-
     const elapsed = audio.now() - duel.startTime;
     const currentBeat = elapsed / BEAT_SEC;
-
     scheduleDuelAudio(elapsed);
 
     if (Math.abs(currentBeat - 39) < 0.08 && duel.banner.timer <= 0) {
-      duel.banner = { text: 'İKİLİ PASLAŞMA! Öğretmen boşlukları tamamlıyor!', timer: 3.0 };
+      duel.banner = { text: 'İKİLİ DÜET PASLAŞMASI! Öğretmen boşlukları tamamlıyor!', timer: 3.0 };
     }
     if (Math.abs(currentBeat - 92) < 0.08 && duel.banner.timer <= 0) {
       duel.banner = { text: 'SON FİGÜR — İKİLİ PASLAŞMA!', timer: 2.8 };
@@ -1962,38 +2242,27 @@
 
     for (const n of duel.notes) {
       if (n.hit || n.missed) continue;
-
       if (n.type === 'duet_mentor' && elapsed >= n.time) {
-        n.hit = true;
-        duel.mentorDash = 1.0;
-        duel.combo++;
+        n.hit = true; duel.mentorDash = 1.0; duel.combo++;
         if (duel.combo > duel.maxCombo) duel.maxCombo = duel.combo;
         duel.balance = Math.min(100, duel.balance + 4.5);
         duel.judgment = { text: 'DÜET UYUMU!', color: '#ffd666', timer: 0.8 };
         audio.playSFX('duet_flourish');
         continue;
       }
-
       if (n.type === 'climax_betrayal' && elapsed >= n.time) {
-        n.missed = true;
-        duel.climaxTriggered = true;
+        n.missed = true; duel.climaxTriggered = true;
         triggerBetrayalScene();
         return;
       }
-
       if (elapsed - n.time > 0.195) {
-        n.missed = true;
-        duel.totalJudgeable++;
-        duel.combo = 0;
+        n.missed = true; duel.totalJudgeable++; duel.combo = 0;
         duel.balance = Math.max(0, duel.balance - 5.5);
         duel.judgment = { text: 'KAÇTI', color: '#c95b65', timer: 0.65 };
         duel.crowdPauseTimer = 0.55;
         audio.playSFX('miss');
-
         if (duel.balance <= 0) {
-          duel.failed = true;
-          audio.fadeOutMusic(0.45);
-          return;
+          duel.failed = true; audio.fadeOutMusic(0.45); return;
         }
       }
     }
@@ -2009,80 +2278,53 @@
 
   function drawGrandHallBackground(opts = {}) {
     const { beatPulse = 0, coldMode = false, candlesLit = 8, crowdAlpha = 1, sisterOffsetX = 0, climaxGlow = false } = opts;
-
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    if (coldMode) {
-      bg.addColorStop(0, '#070a14');
-      bg.addColorStop(1, '#101828');
-    } else if (climaxGlow) {
-      bg.addColorStop(0, '#1c0810');
-      bg.addColorStop(1, '#3b0e18');
-    } else {
-      bg.addColorStop(0, '#120814');
-      bg.addColorStop(1, '#24101c');
-    }
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    if (coldMode) { bg.addColorStop(0, '#070a14'); bg.addColorStop(1, '#101828'); }
+    else if (climaxGlow) { bg.addColorStop(0, '#1c0810'); bg.addColorStop(1, '#3b0e18'); }
+    else { bg.addColorStop(0, '#120814'); bg.addColorStop(1, '#24101c'); }
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
     ctx.fillStyle = coldMode ? 'rgba(40, 22, 35, 0.5)' : 'rgba(135, 22, 36, 0.72)';
-    const curtainX = [30, 120, W - 180, W - 90];
-    for (const cx of curtainX) {
+    for (const cx of [30, 120, W - 180, W - 90]) {
       const sway = Math.sin(globalTime * 1.4 + cx) * 4;
       ctx.beginPath();
-      ctx.moveTo(cx, 0);
-      ctx.lineTo(cx + 56, 0);
-      ctx.lineTo(cx + 48 + sway, 320);
-      ctx.lineTo(cx + 8 + sway, 320);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(cx, 0); ctx.lineTo(cx + 56, 0); ctx.lineTo(cx + 48 + sway, 320); ctx.lineTo(cx + 8 + sway, 320);
+      ctx.closePath(); ctx.fill();
     }
 
     if (crowdAlpha > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = crowdAlpha;
+      ctx.save(); ctx.globalAlpha = crowdAlpha;
       const crowdEnergy = duel.crowdPauseTimer > 0 ? 0 : (1 + Math.min(1.5, duel.combo / 15));
       const crowdSway = coldMode ? 0 : Math.sin(globalTime * (BPM / 60) * Math.PI) * 5 * crowdEnergy;
       ctx.fillStyle = coldMode ? '#090d16' : '#120a18';
       for (let i = 0; i < 10; i++) {
         const sx = 95 + i * 86;
         if (Math.abs(sx - W / 2) < 95) continue;
-        const sy = 385 + (i % 2) * 8;
-        ctx.save();
-        ctx.translate(sx + crowdSway, sy);
+        ctx.save(); ctx.translate(sx + crowdSway, 385 + (i % 2) * 8);
         ctx.fillRect(-13, -44, 26, 44);
-        ctx.beginPath();
-        ctx.moveTo(-22, -44); ctx.lineTo(22, -44); ctx.lineTo(0, -56);
-        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-22, -44); ctx.lineTo(22, -44); ctx.lineTo(0, -56); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
       ctx.restore();
     }
 
-    if (sisterOffsetX < 520) {
-      drawSisterInRing(W / 2 + sisterOffsetX, 345, globalTime);
-    }
+    if (sisterOffsetX < 520) drawSisterInRing(W / 2 + sisterOffsetX, 345, globalTime);
 
-    ctx.fillStyle = coldMode ? '#0b0e18' : '#1b111a';
-    ctx.fillRect(0, 428, W, H - 428);
-    ctx.fillStyle = coldMode ? '#1e2b42' : '#4a242c';
-    ctx.fillRect(0, 428, W, 3);
+    ctx.fillStyle = coldMode ? '#0b0e18' : '#1b111a'; ctx.fillRect(0, 428, W, H - 428);
+    ctx.fillStyle = coldMode ? '#1e2b42' : '#4a242c'; ctx.fillRect(0, 428, W, 3);
 
     const candleXs = [85, 195, 310, 415, 545, 650, 765, 875];
     for (let i = 0; i < candleXs.length; i++) {
       const cx = candleXs[i];
-      ctx.fillStyle = '#d9cfb8';
-      ctx.fillRect(cx - 4, 408, 8, 22);
+      ctx.fillStyle = '#d9cfb8'; ctx.fillRect(cx - 4, 408, 8, 22);
       if (i < candlesLit) {
         const flicker = (coldMode ? 0.35 : 0.85) + beatPulse * 0.45 + Math.sin(globalTime * 15 + i) * 0.1;
         const r = (coldMode ? 18 : 34) * flicker;
         const g = ctx.createRadialGradient(cx, 402, 2, cx, 402, r);
         g.addColorStop(0, coldMode ? 'rgba(170, 210, 255, 0.7)' : 'rgba(255, 200, 90, 0.85)');
         g.addColorStop(1, 'rgba(255, 120, 40, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(cx, 402, r, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = coldMode ? '#cbe4ff' : '#fff0a6';
-        ctx.fillRect(cx - 2, 400, 4, 7);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, 402, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = coldMode ? '#cbe4ff' : '#fff0a6'; ctx.fillRect(cx - 2, 400, 4, 7);
       }
     }
   }
@@ -2093,196 +2335,104 @@
     const beatPulse = isIntro ? 0 : Math.pow(1 - beatFrac, 3);
     const currentBeat = elapsed / BEAT_SEC;
 
-    drawGrandHallBackground({
-      beatPulse,
-      climaxGlow: !isIntro && currentBeat >= 76
-    });
+    drawGrandHallBackground({ beatPulse, climaxGlow: !isIntro && currentBeat >= 76 });
 
-    const mentorX = 145 + duel.mentorDash * 145;
-    drawMentor(mentorX, 430, {
-      facing: 1,
-      beatBounce: beatPulse,
-      flourish: duel.mentorDash
-    });
-
-    drawHero(255, 430, {
-      facing: 1,
-      pose: duel.failed ? 'kneel' : duel.heroPose,
-      beatBounce: duel.failed ? 0 : beatPulse
-    });
-
-    drawCommander(725, 430, {
-      beatBounce: duel.failed ? 0 : beatPulse,
-      pose: duel.commanderPose
-    });
+    drawMentor(145 + duel.mentorDash * 145, 430, { facing: 1, beatBounce: beatPulse, flourish: duel.mentorDash });
+    drawHero(255, 430, { facing: 1, pose: duel.failed ? 'kneel' : duel.heroPose, beatBounce: duel.failed ? 0 : beatPulse });
+    drawCommander(725, 430, { beatBounce: duel.failed ? 0 : beatPulse, pose: duel.commanderPose });
 
     if (isIntro) {
       const line = duelIntroLines[duel.introStep];
-      drawDialogueBox(line.speaker, line.text, 'Düelloya Başla: Boşluk / Tıkla');
+      drawDialogueBox(line.speaker, line.text, 'Düelloya Başla: Space / Enter / Tıkla');
       return;
     }
 
-    // 4 Şeritli Ritim Paneli
     ctx.save();
     ctx.fillStyle = 'rgba(8, 6, 15, 0.58)';
-    ctx.strokeStyle = 'rgba(245, 185, 66, 0.25)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(LANE_X[0] - 42, 62, 324, 278, 12);
-    ctx.fill();
-    ctx.stroke();
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.25)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(LANE_X[0] - 42, 62, 324, 278, 12); ctx.fill(); ctx.stroke();
 
-    // Hedef Ok Yuvaları + Net Tuş İpuçları (A / ←, S / ↓, W / ↑, D / →)
     for (let i = 0; i < 4; i++) {
-      const rx = LANE_X[i];
-      const flash = duel.laneFlash[i];
-      ctx.save();
-      ctx.translate(rx, RECEPTOR_Y);
+      const rx = LANE_X[i], flash = duel.laneFlash[i];
+      ctx.save(); ctx.translate(rx, RECEPTOR_Y);
       ctx.fillStyle = flash > 0 ? LANE_COLORS[i] : 'rgba(255,255,255,0.08)';
-      ctx.strokeStyle = LANE_COLORS[i];
-      ctx.lineWidth = 2.5 + flash * 2;
-      ctx.beginPath();
-      ctx.roundRect(-24, -24, 48, 48, 10);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = flash > 0 ? '#111' : 'rgba(255,255,255,0.75)';
-      ctx.font = 'bold 24px "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
+      ctx.strokeStyle = LANE_COLORS[i]; ctx.lineWidth = 2.5 + flash * 2;
+      ctx.beginPath(); ctx.roundRect(-24, -24, 48, 48, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = flash > 0 ? '#111' : 'rgba(255,255,255,0.78)';
+      ctx.font = 'bold 24px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(LANE_SYMBOLS[i], 0, 9);
-
-      // Tuş etiketi
-      ctx.fillStyle = 'rgba(245, 235, 220, 0.85)';
-      ctx.font = 'bold 11px "Segoe UI", sans-serif';
+      ctx.fillStyle = 'rgba(245, 235, 220, 0.85)'; ctx.font = 'bold 11px "Segoe UI", sans-serif';
       ctx.fillText(LANE_HINTS[i], 0, 40);
       ctx.restore();
     }
 
-    // Akan Notalar
     for (const n of duel.notes) {
       if (n.hit || n.missed) continue;
-      const dtNote = n.time - elapsed;
-      const ny = RECEPTOR_Y + dtNote * SCROLL_SPEED;
+      const ny = RECEPTOR_Y + (n.time - elapsed) * SCROLL_SPEED;
       if (ny < RECEPTOR_Y - 40 || ny > 336) continue;
-
-      const nx = LANE_X[n.lane];
       const isGolden = n.type !== 'normal';
-
-      ctx.save();
-      ctx.translate(nx, ny);
+      ctx.save(); ctx.translate(LANE_X[n.lane], ny);
       ctx.fillStyle = isGolden ? '#ffd666' : LANE_COLORS[n.lane];
-      ctx.strokeStyle = isGolden ? '#fff' : '#120a18';
-      ctx.lineWidth = isGolden ? 3 : 2;
-      if (isGolden) {
-        ctx.shadowColor = '#ffd666';
-        ctx.shadowBlur = 14;
-      }
-      ctx.beginPath();
-      ctx.roundRect(-21, -21, 42, 42, 9);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = '#120a18';
-      ctx.font = 'bold 22px "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
+      ctx.strokeStyle = isGolden ? '#fff' : '#120a18'; ctx.lineWidth = isGolden ? 3 : 2;
+      if (isGolden) { ctx.shadowColor = '#ffd666'; ctx.shadowBlur = 14; }
+      ctx.beginPath(); ctx.roundRect(-21, -21, 42, 42, 9); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#120a18';
+      ctx.font = 'bold 22px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(n.type === 'duet_mentor' || n.type === 'climax_betrayal' ? '★' : LANE_SYMBOLS[n.lane], 0, 8);
       ctx.restore();
     }
     ctx.restore();
 
-    // Ritim Dengesi Çubuğu
     ctx.save();
     ctx.fillStyle = 'rgba(10, 8, 18, 0.8)';
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - 180, 16, 360, 26, 8);
-    ctx.fill();
-    const fillW = (duel.balance / 100) * 348;
-    ctx.fillStyle = '#c82333';
-    ctx.fillRect(W / 2 - 174, 22, 348, 14);
-    ctx.fillStyle = '#f5b942';
-    ctx.fillRect(W / 2 - 174, 22, fillW, 14);
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 11px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('RİTİM DENGESİ', W / 2, 33);
+    ctx.beginPath(); ctx.roundRect(W / 2 - 180, 16, 360, 26, 8); ctx.fill();
+    ctx.fillStyle = '#c82333'; ctx.fillRect(W / 2 - 174, 22, 348, 14);
+    ctx.fillStyle = '#f5b942'; ctx.fillRect(W / 2 - 174, 22, (duel.balance / 100) * 348, 14);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('RİTİM BARI', W / 2, 33);
 
     if (duel.combo > 1) {
-      ctx.fillStyle = '#ffd666';
-      ctx.font = 'bold 22px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#ffd666'; ctx.font = 'bold 22px "Segoe UI", sans-serif';
       ctx.fillText(`${duel.combo} KOMBO`, W / 2, 372);
     }
     if (duel.judgment.timer > 0) {
-      ctx.fillStyle = duel.judgment.color;
-      ctx.font = 'bold 26px "Segoe UI", sans-serif';
+      ctx.fillStyle = duel.judgment.color; ctx.font = 'bold 26px "Segoe UI", sans-serif';
       ctx.fillText(duel.judgment.text, W / 2, 182);
     }
-
     if (duel.banner.timer > 0) {
-      ctx.fillStyle = 'rgba(18, 10, 24, 0.9)';
-      ctx.strokeStyle = '#ffd666';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(W / 2 - 255, 215, 510, 46, 10);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#ffd666';
-      ctx.font = 'bold 17px "Segoe UI", sans-serif';
+      ctx.fillStyle = 'rgba(18, 10, 24, 0.9)'; ctx.strokeStyle = '#ffd666'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(W / 2 - 260, 215, 520, 46, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd666'; ctx.font = 'bold 17px "Segoe UI", sans-serif';
       ctx.fillText(duel.banner.text, W / 2, 244);
     }
     ctx.restore();
 
     if (duel.failed) {
-      drawDefeatOverlay('RİTİM BOZULDU', '3. Komutanın temposu seni bastırdı. Tekrar odaklan.');
+      drawDefeatOverlay('RİTMİN BOZULDU', '3. Komutanın temposu seni bastırdı. Tekrar odaklan.');
     }
   }
 
   /* =========================================================================
-     8. SAHNE 3: İHANET VE KAPANIŞ
+     9. FİNAL: İHANET & KAPANIŞ
      ========================================================================= */
   const betrayalLines = [
     { speaker: 'Kahraman', text: 'Hocam...? Neden durdun?! Kılıç mı?!' },
     { speaker: 'Eski Öğretmen', text: 'O gece yıkıntıda beni bulman tesadüf değildi evlat. Gizli dojoyu Lord\'a bildiren bendim.' },
-    { speaker: 'Eski Öğretmen', text: 'Lord sıradan bir dansçı aramıyor. Tıpkı 3. Komutan gibi, kaybetmenin acısıyla ritmi öfkeye dönüşecek kırılmış bir savaşçı arıyor.' },
+    { speaker: 'Eski Öğretmen', text: 'Lord sıradan bir dansçı aramıyor. Tıpkı 3. Komutan gibi, kaybetmenin acısıyla saf ritmi öfkeye dönüşecek kırılmış bir savaşçı arıyor. Kız kardeşin en başından beri yemdi.' },
     { speaker: '3. Komutan', text: '...', action: 'carry_sister' },
     { speaker: 'Eski Öğretmen', text: 'Öfkeni topla evlat... Asıl dans şimdi başlıyor.' }
   ];
 
-  const betrayal = {
-    step: 0,
-    timer: 0,
-    shockRadius: 0,
-    mentorX: 160,
-    katanaDrawn: false,
-    commanderX: 725,
-    sisterOffsetX: 0,
-    carryingSister: false
-  };
-
-  const ending = {
-    timer: 0,
-    candlesLit: 8,
-    crowdAlpha: 1,
-    fade: 0
-  };
+  const betrayal = { step: 0, timer: 0, shockRadius: 0, mentorX: 160, katanaDrawn: false, commanderX: 725, sisterOffsetX: 0, carryingSister: false };
+  const ending = { timer: 0, candlesLit: 8, crowdAlpha: 1, fade: 0 };
 
   function triggerBetrayalScene() {
     currentState = STATE.BETRAYAL;
-    updateNavUI();
-    updateTouchUI();
-
-    audio.hardCutMusic();
+    updateNavUI(); updateTouchUI();
+    audio.stopAllMusic();
     audio.playSFX('shatter');
     setTimeout(() => audio.playSFX('wind'), 250);
-
-    betrayal.step = 0;
-    betrayal.timer = 0;
-    betrayal.shockRadius = 10;
-    betrayal.mentorX = 160;
-    betrayal.katanaDrawn = false;
-    betrayal.commanderX = 725;
-    betrayal.sisterOffsetX = 0;
-    betrayal.carryingSister = false;
+    Object.assign(betrayal, { step: 0, timer: 0, shockRadius: 10, mentorX: 160, katanaDrawn: false, commanderX: 725, sisterOffsetX: 0, carryingSister: false });
   }
 
   function advanceBetrayal() {
@@ -2295,15 +2445,11 @@
   function updateBetrayal(dt) {
     betrayal.timer += dt;
     if (betrayal.shockRadius < 340) betrayal.shockRadius += dt * 420;
-
-    if (betrayal.timer > 0.35 && betrayal.mentorX < 310) {
-      betrayal.mentorX += dt * 95;
-    }
+    if (betrayal.timer > 0.35 && betrayal.mentorX < 310) betrayal.mentorX += dt * 95;
     if (betrayal.timer > 0.95 && !betrayal.katanaDrawn) {
       betrayal.katanaDrawn = true;
       audio.playSFX('katana');
     }
-
     if (betrayal.carryingSister) {
       betrayal.commanderX += dt * 110;
       betrayal.sisterOffsetX += dt * 130;
@@ -2311,45 +2457,28 @@
   }
 
   function renderBetrayal() {
-    drawGrandHallBackground({
-      coldMode: true,
-      candlesLit: 8,
-      crowdAlpha: 0.85,
-      sisterOffsetX: betrayal.sisterOffsetX
-    });
-
+    drawGrandHallBackground({ coldMode: true, candlesLit: 8, crowdAlpha: 0.85, sisterOffsetX: betrayal.sisterOffsetX });
     if (betrayal.shockRadius < 320) {
-      ctx.strokeStyle = `rgba(160, 225, 255, ${1 - betrayal.shockRadius / 320})`;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(255, 390, betrayal.shockRadius, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.strokeStyle = `rgba(160, 225, 255, ${1 - betrayal.shockRadius / 320})`; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(255, 390, betrayal.shockRadius, 0, Math.PI * 2); ctx.stroke();
     }
-
     drawHero(255, 430, { facing: 1, pose: 'kneel', glowNecklace: true });
     drawMentor(betrayal.mentorX + 125, 430, { facing: -1, katanaDrawn: betrayal.katanaDrawn });
-
-    if (betrayal.commanderX < W + 90) {
-      drawCommander(betrayal.commanderX, 430, { beatBounce: 0 });
-    }
+    if (betrayal.commanderX < W + 90) drawCommander(betrayal.commanderX, 430, { beatBounce: 0 });
 
     if (betrayal.timer >= 1.0 && betrayal.step < betrayalLines.length) {
       const line = betrayalLines[betrayal.step];
       const text = line.action === 'carry_sister'
         ? '(3. Komutan, mühürlü fener çemberindeki kız kardeşi karanlığa doğru götürür...)'
         : line.text;
-      drawDialogueBox(line.speaker, text, 'Devam: Boşluk / Tıkla');
+      drawDialogueBox(line.speaker, text);
     }
   }
 
   function startEnding() {
     currentState = STATE.ENDING;
-    updateNavUI();
-    updateTouchUI();
-    ending.timer = 0;
-    ending.candlesLit = 8;
-    ending.crowdAlpha = 0.85;
-    ending.fade = 0;
+    updateNavUI(); updateTouchUI();
+    Object.assign(ending, { timer: 0, candlesLit: 8, crowdAlpha: 0.85, fade: 0 });
   }
 
   function updateEnding(dt) {
@@ -2360,102 +2489,74 @@
       audio.playSFX('puff');
     }
     ending.crowdAlpha = Math.max(0, 0.85 - ending.timer * 0.32);
-
-    if (ending.timer > 3.2) {
-      ending.fade = Math.min(1, ending.fade + dt * 0.55);
-    }
+    if (ending.timer > 3.2) ending.fade = Math.min(1, ending.fade + dt * 0.55);
   }
 
   function renderEnding() {
-    drawGrandHallBackground({
-      coldMode: true,
-      candlesLit: ending.candlesLit,
-      crowdAlpha: ending.crowdAlpha,
-      sisterOffsetX: 999
-    });
-
+    drawGrandHallBackground({ coldMode: true, candlesLit: ending.candlesLit, crowdAlpha: ending.crowdAlpha, sisterOffsetX: 999 });
     const spot = ctx.createRadialGradient(W / 2, 405, 10, W / 2, 405, 120);
-    spot.addColorStop(0, 'rgba(255, 220, 130, 0.22)');
-    spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = spot;
-    ctx.beginPath(); ctx.arc(W / 2, 405, 120, 0, Math.PI * 2); ctx.fill();
-
+    spot.addColorStop(0, 'rgba(255, 220, 130, 0.22)'); spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = spot; ctx.beginPath(); ctx.arc(W / 2, 405, 120, 0, Math.PI * 2); ctx.fill();
     drawHero(W / 2, 430, { facing: 1, pose: 'kneel', glowNecklace: true });
 
     if (ending.fade > 0) {
       ctx.fillStyle = `rgba(0, 0, 0, ${ending.fade})`;
       ctx.fillRect(0, 0, W, H);
     }
-
     if (ending.fade > 0.65) {
-      const textAlpha = Math.min(1, (ending.fade - 0.65) / 0.35);
-      ctx.save();
-      ctx.globalAlpha = textAlpha;
-      ctx.textAlign = 'center';
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 42px Georgia, serif';
+      const alpha = Math.min(1, (ending.fade - 0.65) / 0.35);
+      ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 42px Georgia, serif';
       ctx.fillText('Bölüm 1 Sonu.', W / 2, 235);
 
       const acc = duel.totalJudgeable > 0 ? Math.round((duel.hits / duel.totalJudgeable) * 100) : 100;
-      ctx.fillStyle = '#a89fb5';
-      ctx.font = '16px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#a89fb5'; ctx.font = '16px "Segoe UI", sans-serif';
       ctx.fillText(`Düello İsabet Oranı: %${acc}   •   Maksimum Kombo: ${duel.maxCombo}`, W / 2, 290);
 
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.strokeStyle = 'rgba(245, 185, 66, 0.6)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(W / 2 - 220, 365, 205, 47, 10); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(W / 2 + 15, 365, 205, 47, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.strokeStyle = 'rgba(245, 185, 66, 0.6)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(W / 2 - 230, 365, 215, 47, 10); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(W / 2 + 15, 365, 215, 47, 10); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = '#f5f0e6';
-      ctx.font = 'bold 15px "Segoe UI", sans-serif';
-      ctx.fillText('Baştan Oyna', W / 2 - 117, 394);
-      ctx.fillText('Ritim Düellosunu Tekrarla', W / 2 + 117, 394);
+      ctx.fillStyle = '#f5f0e6'; ctx.font = 'bold 15px "Segoe UI", sans-serif';
+      ctx.fillText('Baştan Oyna', W / 2 - 122, 394);
+      ctx.fillText('Büyük Salonu Tekrarla', W / 2 + 122, 394);
       ctx.restore();
     }
   }
 
   /* =========================================================================
-     9. SAHNE GEÇİŞLERİ VE ANA DÖNGÜ
+     10. SAHNE YÖNETİMİ VE ANA DÖNGÜ
      ========================================================================= */
   function startTransition(targetState) {
-    transition.active = true;
-    transition.dir = 1;
-    transition.targetState = targetState;
+    transition.active = true; transition.dir = 1; transition.targetState = targetState;
   }
 
   function enterState(st) {
     currentState = st;
-    if (st === STATE.TITLE) {
-      audio.hardCutMusic();
-    } else if (st === STATE.PLATFORM) {
-      audio.hardCutMusic();
-      resetPlatformer();
-    } else if (st === STATE.DUEL_INTRO) {
-      resetDuelIntro();
-    } else if (st === STATE.BETRAYAL) {
-      triggerBetrayalScene();
-    }
-    updateNavUI();
-    updateTouchUI();
+    if (st === STATE.TITLE) audio.stopAllMusic();
+    else if (st === STATE.PROLOG) resetProlog();
+    else if (st === STATE.PLATFORM) resetPlatformer();
+    else if (st === STATE.DUEL_INTRO) resetDuelIntro();
+    else if (st === STATE.BETRAYAL) triggerBetrayalScene();
+    updateNavUI(); updateTouchUI();
   }
 
   function startGameFlow() {
     audio.init();
-    startTransition(STATE.PLATFORM);
+    startTransition(STATE.PROLOG);
   }
 
   function updateNavUI() {
     const ids = {
       TITLE: 'nav-title',
-      PLATFORM: 'nav-platform',
-      DUEL_INTRO: 'nav-duel',
-      DUEL: 'nav-duel',
+      PROLOG: 'nav-prolog',
+      PLATFORM: 'nav-ch1',
+      DUEL_INTRO: 'nav-ch2',
+      DUEL: 'nav-ch2',
       BETRAYAL: 'nav-final',
       ENDING: 'nav-final'
     };
-    document.querySelectorAll('.demo-nav .btn-chip').forEach(b => {
+    document.querySelectorAll('.scene-nav .btn-chip').forEach(b => {
       if (b.id !== 'btn-mute') b.classList.remove('active');
     });
     const activeId = ids[currentState];
@@ -2464,8 +2565,7 @@
 
   window.jumpToScene = function(st) {
     audio.init();
-    transition.active = false;
-    transition.alpha = 0;
+    transition.active = false; transition.alpha = 0;
     enterState(st);
   };
 
@@ -2480,13 +2580,15 @@
     lastFrameTime = now;
     globalTime += dt;
 
-    if (currentState === STATE.PLATFORM) updatePlatformer(dt);
+    if (currentState === STATE.PROLOG) updateProlog(dt);
+    else if (currentState === STATE.PLATFORM) updatePlatformer(dt);
     else if (currentState === STATE.DUEL) updateDuel(dt);
     else if (currentState === STATE.BETRAYAL) updateBetrayal(dt);
     else if (currentState === STATE.ENDING) updateEnding(dt);
 
     ctx.clearRect(0, 0, W, H);
     if (currentState === STATE.TITLE) renderTitle(dt);
+    else if (currentState === STATE.PROLOG) renderProlog(dt);
     else if (currentState === STATE.PLATFORM) renderPlatformer(dt);
     else if (currentState === STATE.DUEL_INTRO) renderDuel(true);
     else if (currentState === STATE.DUEL) renderDuel(false);
