@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Ritim Samurayları — Bölüm 1 Demosu (v1.4.1)</title>
+<title>Ritim Samurayları — Bölüm 1 Demosu (v1.4.2)</title>
 <style>
   :root {
     --bg-dark: #06050b;
@@ -203,7 +203,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>RİTİM SAMURAYLARI</span>
-      <span class="version-badge">v1.4.1</span>
+      <span class="version-badge">v1.4.2</span>
     </div>
     <nav class="scene-nav">
       <span class="nav-label">Bölüm Seç:</span>
@@ -1543,7 +1543,9 @@
       }
     } else if (prolog.phase === 'RAID') {
       prolog.raidTimer += dt;
-      if (prolog.commanderX > 790) prolog.commanderX -= dt * 190;
+      if (prolog.raidTimer <= 3.2 && prolog.commanderX > 790) {
+        prolog.commanderX = Math.max(790, prolog.commanderX - dt * 190);
+      }
       if (prolog.raidTimer > 1.4 && !prolog.shockActive) {
         prolog.shockActive = true; prolog.shockRadius = 12; prolog.shakeTimer = 0.35;
         prolog.hero.pose = 'kneel'; audio.playSFX('shockwave');
@@ -1552,15 +1554,18 @@
       if (prolog.raidTimer > 1.55 && prolog.hero.x > 460) prolog.hero.x -= dt * 210;
       if (prolog.raidTimer > 2.4) prolog.sisterTrapped = true;
       if (prolog.raidTimer > 3.2) {
-        prolog.commanderX += dt * 165; prolog.sisterRingX += dt * 165;
+        prolog.commanderX += dt * 185; prolog.sisterRingX += dt * 185;
         if (!prolog.necklaceDropped) { prolog.necklaceDropped = true; audio.playSFX('chime'); }
       }
       if (prolog.necklaceDropped && prolog.necklaceY < prolog.groundY - 12) prolog.necklaceY += dt * 140;
       if (prolog.raidTimer > 5.0 && !prolog.necklaceCollected) {
         prolog.necklaceCollected = true; prolog.hero.hasNecklace = true; audio.playSFX('chime');
       }
-      if (prolog.raidTimer > 5.4) prolog.nightFade = Math.min(1, prolog.nightFade + dt * 0.7);
-      if (prolog.raidTimer > 7.0) {
+      const raidExited = prolog.commanderX >= W + 90 && prolog.sisterRingX >= W + 70;
+      if (raidExited && prolog.raidTimer > 5.4) {
+        prolog.nightFade = Math.min(1, prolog.nightFade + dt * 0.75);
+      }
+      if (raidExited && prolog.nightFade >= 1 && prolog.raidTimer > 7.0) {
         prolog.phase = 'NIGHT'; prolog.dialogIdx = 0; resetDialogTimer();
         prolog.hero.pose = 'idle'; prolog.hero.facing = -1; audio.playSFX('wind');
       }
@@ -1672,6 +1677,11 @@
       ctx.restore();
     }
     ctx.restore();
+
+    if (prolog.phase === 'RAID' && nf > 0 && nf < 1) {
+      ctx.fillStyle = `rgba(6, 6, 16, ${(Math.sin(nf * Math.PI) * 0.88).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
 
     if (prolog.phase === 'WORLD_RULE') {
       ctx.fillStyle = 'rgba(7, 5, 14, 0.86)'; ctx.fillRect(0, 0, W, H);
