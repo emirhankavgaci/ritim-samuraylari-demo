@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Ritim Samurayları — Bölüm 1 Demosu (v1.4.0)</title>
+<title>Ritim Samurayları — Bölüm 1 Demosu (v1.4.1)</title>
 <style>
   :root {
     --bg-dark: #06050b;
@@ -203,7 +203,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>RİTİM SAMURAYLARI</span>
-      <span class="version-badge">v1.4.0</span>
+      <span class="version-badge">v1.4.1</span>
     </div>
     <nav class="scene-nav">
       <span class="nav-label">Bölüm Seç:</span>
@@ -2682,15 +2682,34 @@
       const sway = Math.sin(globalTime * 2.2 + bx) * 5;
       ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx + 36, 0); ctx.lineTo(bx + 32 + sway, 190); ctx.lineTo(bx + 18 + sway, 170); ctx.lineTo(bx + 4 + sway, 190); ctx.closePath(); ctx.fill();
     }
+    // Arka plan askerleri için iki kademeli taş seki (zemin derinliği)
+    ctx.fillStyle = '#1f1829'; ctx.fillRect(235, 384, W - 470, 44);
+    ctx.fillStyle = phaseLevel === 2 ? '#6e2030' : '#45334d'; ctx.fillRect(235, 384, W - 470, 3);
+    ctx.fillStyle = '#191423'; ctx.fillRect(150, 406, W - 300, 22);
+    ctx.fillStyle = phaseLevel === 2 ? '#591b28' : '#382940'; ctx.fillRect(150, 406, W - 300, 2);
+    ctx.strokeStyle = 'rgba(8, 6, 14, 0.45)'; ctx.lineWidth = 1;
+    for (let bx = 260; bx < W - 240; bx += 64) {
+      ctx.beginPath(); ctx.moveTo(bx, 387); ctx.lineTo(bx, 406); ctx.stroke();
+    }
     const energy = freeze > 0 ? 0 : (combo >= 5 ? 1.85 : (phaseLevel >= 1 ? 1.35 : 1.0));
-    const sway = Math.sin(globalTime * (GATE_BPM / 60) * Math.PI * (combo >= 5 ? 2 : 1)) * 5 * energy;
-    const headDrop = freeze > 0 ? 5 : 0;
+    const sway = Math.sin(globalTime * (GATE_BPM / 60) * Math.PI * (combo >= 5 ? 2 : 1)) * 4.2 * energy;
+    const headDrop = freeze > 0 ? 4 : 0;
     for (let i = 0; i < 9; i++) {
-      const t = i / 8, sx = 200 + t * 560, sy = 385 - Math.sin(t * Math.PI) * 38;
-      ctx.save(); ctx.translate(sx + sway, sy);
-      ctx.fillStyle = '#120d1a'; ctx.fillRect(-11, -38, 22, 38);
+      const t = i / 8, sx = 195 + t * 570;
+      const isUpper = i >= 2 && i <= 6;
+      const sy = isUpper ? 390 : 412;
+      ctx.save(); ctx.translate(sx, sy);
+      // Ayak gölgesi ve zemine basan alt gövde
+      ctx.fillStyle = 'rgba(5, 3, 10, 0.55)';
+      ctx.beginPath(); ctx.ellipse(0, 1, 14, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#120d1a';
+      ctx.fillRect(-10, -14, 20, 14);
+      // Ritimle sallanan üst gövde ve şapka (ayaklar zeminde sabit)
+      ctx.save(); ctx.translate(sway * 0.65, 0);
+      ctx.fillRect(-11, -38, 22, 26);
       ctx.beginPath(); ctx.moveTo(-20, -38 + headDrop); ctx.lineTo(20, -38 + headDrop); ctx.lineTo(0, -50 + headDrop); ctx.closePath(); ctx.fill();
-      if (combo >= 5 && freeze <= 0) { ctx.fillStyle = 'rgba(245, 185, 66, 0.85)'; ctx.fillRect(-3, -44, 6, 2); }
+      if (combo >= 5 && freeze <= 0) { ctx.fillStyle = 'rgba(245, 185, 66, 0.85)'; ctx.fillRect(-3, -44 + headDrop, 6, 2); }
+      ctx.restore();
       ctx.restore();
     }
     drawTorch(92, 332, phaseLevel, beatPulse); drawTorch(W - 92, 332, phaseLevel, beatPulse);
@@ -2984,11 +3003,42 @@
       // Shoji paravan paneli
       ctx.fillStyle = 'rgba(235, 200, 155, 0.12)';
       ctx.fillRect(x + 36, 120, 188, 250);
-      // Arkadan süzülen gölge siluet
-      const shadowX = x + 130 + Math.sin(globalTime * 1.1 + x * 0.01) * 50;
-      ctx.fillStyle = 'rgba(18, 8, 20, 0.35)';
-      ctx.fillRect(shadowX - 10, 260, 20, 108);
-      ctx.beginPath(); ctx.arc(shadowX, 248, 12, 0, Math.PI * 2); ctx.fill();
+      // Arkadan süzülen köşeli piksel samuray gölgesi (düşük opaklık, paravan içinde kırpılı)
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x + 36, 120, 188, 250); ctx.clip();
+      const panelIdx = Math.floor(x / 260);
+      const drift = Math.sin(globalTime * 0.55 + x * 0.013);
+      const shadowX = Math.round(x + 130 + drift * 38);
+      const shadowY = 370;
+      const step = Math.round(Math.sin(globalTime * 3.2 + panelIdx) * 3);
+      ctx.fillStyle = 'rgba(18, 8, 20, 0.20)';
+      // Köşeli bacaklar ve gövde (oyundaki karakter oranlarıyla uyumlu)
+      ctx.fillRect(shadowX - 9 + step, shadowY - 16, 7, 16);
+      ctx.fillRect(shadowX + 2 - step, shadowY - 16, 7, 16);
+      ctx.fillRect(shadowX - 13, shadowY - 44, 26, 29);
+      // Köşeli baş
+      ctx.fillRect(shadowX - 7, shadowY - 56, 14, 12);
+      if (panelIdx % 2 === 0) {
+        // Geniş hasır samuray şapkası (kasa)
+        ctx.beginPath();
+        ctx.moveTo(shadowX - 22, shadowY - 55);
+        ctx.lineTo(shadowX + 22, shadowY - 55);
+        ctx.lineTo(shadowX, shadowY - 67);
+        ctx.closePath(); ctx.fill();
+      } else {
+        // Kabuto miğfer ve hilal silueti
+        ctx.fillRect(shadowX - 10, shadowY - 62, 20, 7);
+        ctx.beginPath();
+        ctx.moveTo(shadowX - 11, shadowY - 63);
+        ctx.lineTo(shadowX - 3, shadowY - 59);
+        ctx.lineTo(shadowX + 3, shadowY - 59);
+        ctx.lineTo(shadowX + 11, shadowY - 63);
+        ctx.lineTo(shadowX + 6, shadowY - 71);
+        ctx.lineTo(shadowX, shadowY - 62);
+        ctx.lineTo(shadowX - 6, shadowY - 71);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
 
       // Shoji ahşap kafes çizgileri
       ctx.strokeStyle = 'rgba(55, 24, 30, 0.72)'; ctx.lineWidth = 2;
@@ -3230,16 +3280,31 @@
       const sway = Math.sin(globalTime * 1.4 + cx) * 4;
       ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx + 56, 0); ctx.lineTo(cx + 48 + sway, 320); ctx.lineTo(cx + 8 + sway, 320); ctx.closePath(); ctx.fill();
     }
+    // Arka samuray halkası için iki kademeli yükseltilmiş ahşap izleyici sekisi
+    ctx.fillStyle = coldMode ? '#0e1322' : '#21121d'; ctx.fillRect(0, 384, W, 44);
+    ctx.fillStyle = coldMode ? '#1e2c44' : '#522531'; ctx.fillRect(0, 384, W, 3);
+    ctx.fillStyle = coldMode ? '#0b101c' : '#1a0e18'; ctx.fillRect(0, 406, W, 22);
+    ctx.fillStyle = coldMode ? '#182438' : '#3d1d26'; ctx.fillRect(0, 406, W, 2);
     if (crowdAlpha > 0.01) {
       ctx.save(); ctx.globalAlpha = crowdAlpha;
       const crowdEnergy = duel.crowdPauseTimer > 0 ? 0 : (1 + Math.min(1.5, duel.combo / 15));
-      const crowdSway = coldMode ? 0 : Math.sin(globalTime * (BPM / 60) * Math.PI) * 5 * crowdEnergy;
-      ctx.fillStyle = coldMode ? '#090d16' : '#120a18';
+      const crowdSway = coldMode ? 0 : Math.sin(globalTime * (BPM / 60) * Math.PI) * 4.2 * crowdEnergy;
+      const fillCol = coldMode ? '#090d16' : '#120a18';
       for (let i = 0; i < 10; i++) {
         const sx = 95 + i * 86; if (Math.abs(sx - W / 2) < 95) continue;
-        ctx.save(); ctx.translate(sx + crowdSway, 385 + (i % 2) * 8);
-        ctx.fillRect(-13, -44, 26, 44);
-        ctx.beginPath(); ctx.moveTo(-22, -44); ctx.lineTo(22, -44); ctx.lineTo(0, -56); ctx.closePath(); ctx.fill(); ctx.restore();
+        const sy = (i % 2 === 0) ? 396 : 416;
+        ctx.save(); ctx.translate(sx, sy);
+        // Zemine oturan gölge ve sabit alt gövde
+        ctx.fillStyle = 'rgba(4, 3, 8, 0.55)';
+        ctx.beginPath(); ctx.ellipse(0, 1, 15, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = fillCol;
+        ctx.fillRect(-11, -15, 22, 15);
+        // Yalnızca üst gövde ve şapka ritimle sallanır
+        ctx.save(); ctx.translate(crowdSway * 0.7, 0);
+        ctx.fillRect(-13, -44, 26, 31);
+        ctx.beginPath(); ctx.moveTo(-22, -44); ctx.lineTo(22, -44); ctx.lineTo(0, -56); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        ctx.restore();
       }
       ctx.restore();
     }
