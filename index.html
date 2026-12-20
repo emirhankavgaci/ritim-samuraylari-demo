@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Ritim Samurayları — v1.3.1</title>
+<title>Ritim Samurayları — v1.3.2</title>
 <style>
   :root {
     --bg-dark: #06050b;
@@ -203,7 +203,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>RİTİM SAMURAYLARI</span>
-      <span class="version-badge">v1.3.1</span>
+      <span class="version-badge">v1.3.2</span>
     </div>
     <nav class="scene-nav">
       <span class="nav-label">Bölüm Seç:</span>
@@ -213,6 +213,7 @@
       <button class="btn-chip" id="nav-ch2" onclick="jumpToScene('GATE_CHOICE')">2. İki Geçit</button>
       <button class="btn-chip" id="nav-ch3" onclick="jumpToScene('GATE_INTRO')">3. Kale Kapısı</button>
       <button class="btn-chip" id="nav-ch4" onclick="jumpToScene('DUEL_INTRO')">4. Büyük Salon</button>
+      <button class="btn-chip" id="nav-final" onclick="jumpToScene('BETRAYAL')">Final</button>
       <button class="btn-chip" id="btn-mute" onclick="toggleMute()">Ses: Açık</button>
     </nav>
   </header>
@@ -697,6 +698,7 @@
     if (e.code === 'KeyR' || e.code === 'Enter' || e.code === 'Space') {
       if (currentState === STATE.PLATFORM && platformer.defeated) { resetPlatformer(); return; }
       if (currentState === STATE.GATE_PATH && gatePath.defeated) { resetGatePath(); return; }
+      if (currentState === STATE.COURTYARD && courtyard.defeated) { resetCourtyard(true); return; }
       if (currentState === STATE.GATE_DUEL && gateDuel.failed) { startGateDuel(); return; }
       if (currentState === STATE.DUEL && duel.failed) { startDuel(); return; }
     }
@@ -778,6 +780,8 @@
       else if (mx >= 505 && mx <= 895 && my >= 130 && my <= 465) confirmGateChoice('blue');
     } else if (currentState === STATE.GATE_PATH && gatePath.defeated) {
       if (mx >= W / 2 - 135 && mx <= W / 2 + 135 && my >= 305 && my <= 355) resetGatePath();
+    } else if (currentState === STATE.COURTYARD && courtyard.defeated) {
+      if (mx >= W / 2 - 135 && mx <= W / 2 + 135 && my >= 305 && my <= 355) resetCourtyard(true);
     } else if (currentState === STATE.COURTYARD) {
       if (courtyard.phase === 'INTRO_DIALOG' || courtyard.phase === 'OUTRO_DIALOG') advanceCourtyardDialogue();
     } else if (currentState === STATE.GATE_INTRO) {
@@ -1072,18 +1076,27 @@
   }
 
   function drawEliteSoldier(x, y, opts = {}) {
-    const { bow = 0, stagger = 0 } = opts;
+    const { bow = 0, stagger = 0, telegraph = 0 } = opts;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
-    ctx.rotate(-bow + stagger);
+    if (telegraph > 0.01) {
+      const g = ctx.createRadialGradient(0, -40, 6, 0, -40, 56 * telegraph);
+      g.addColorStop(0, `rgba(255, 65, 85, ${0.75 * telegraph})`);
+      g.addColorStop(1, 'rgba(255, 40, 60, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, -40, 56 * telegraph, 0, Math.PI * 2); ctx.fill();
+    }
+    const lunge = telegraph > 0.01 ? -6 * telegraph : 0;
+    ctx.translate(lunge, 0);
+    ctx.rotate(-bow + stagger - telegraph * 0.12);
     ctx.fillStyle = '#140c1a';
     ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-16, -62); ctx.lineTo(16, -62); ctx.lineTo(22, 0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#b81d2a'; ctx.fillRect(-22, -62, 12, 12); ctx.fillRect(10, -62, 12, 12);
+    ctx.fillStyle = telegraph > 0.01 ? '#ff384c' : '#b81d2a'; ctx.fillRect(-22, -62, 12, 12); ctx.fillRect(10, -62, 12, 12);
     ctx.fillStyle = '#f5b942'; ctx.fillRect(-16, -32, 32, 5);
     ctx.fillStyle = '#120a16'; ctx.fillRect(-10, -76, 20, 15);
     ctx.fillStyle = '#f5b942';
     ctx.beginPath(); ctx.moveTo(-12, -78); ctx.lineTo(0, -72); ctx.lineTo(12, -78); ctx.lineTo(6, -86); ctx.lineTo(0, -76); ctx.lineTo(-6, -86); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ff5268'; ctx.fillRect(-6, -69, 4, 3); ctx.fillRect(2, -69, 4, 3);
+    ctx.fillStyle = telegraph > 0.01 ? '#fff0a6' : '#ff5268'; ctx.fillRect(-6, -69, 4, 3); ctx.fillRect(2, -69, 4, 3);
     ctx.restore();
   }
 
@@ -2021,12 +2034,20 @@
     if (h.y >= gatePath.groundY) { h.y = gatePath.groundY; h.vy = 0; h.grounded = true; }
     if (Math.abs(h.vx) > 20 && h.grounded) h.runPhase += dt * 13;
 
-    // Mavi Geçit orta köprüsüne gelindiğinde nazik ambient sözü tetikle
+    // Mavi ve Kızıl Geçit orta noktalarında oynanışı kesmeyen nazik atmosferik sözler
     if (chosenGate === 'blue' && !gatePath.ambientQuote.fired && h.x >= 1730) {
       gatePath.ambientQuote = {
         active: true,
         fired: true,
         text: 'Eski Öğretmen: "Acele eden dalgayı yorar, bekleyen üstünden geçer."',
+        alpha: 0,
+        timer: 6.2
+      };
+    } else if (chosenGate === 'crimson' && !gatePath.ambientQuote.fired && h.x >= 1480) {
+      gatePath.ambientQuote = {
+        active: true,
+        fired: true,
+        text: 'Eski Öğretmen: "Hız seni ileri taşır ama öfke nefesi tüketir... Boşlukları kaçırma."',
         alpha: 0,
         timer: 6.2
       };
@@ -2075,12 +2096,36 @@
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
     if (isC) {
+      // Kale için aynı paralaksta ufka kadar inen sağlam, sarp volkanik kaya zirvesi
+      const castleX = 780 - camX * 0.06;
+      ctx.fillStyle = '#14050a';
+      ctx.beginPath();
+      ctx.moveTo(castleX - 230, 455);
+      ctx.lineTo(castleX - 150, 365);
+      ctx.lineTo(castleX - 95, 340);
+      ctx.lineTo(castleX + 95, 340);
+      ctx.lineTo(castleX + 165, 372);
+      ctx.lineTo(castleX + 245, 455);
+      ctx.closePath();
+      ctx.fill();
+      // Volkanik zirve üzerinde kızıl çatlak parıltısı
+      ctx.strokeStyle = 'rgba(255, 105, 55, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(castleX - 45, 355); ctx.lineTo(castleX - 65, 405); ctx.lineTo(castleX - 35, 450);
+      ctx.moveTo(castleX + 52, 360); ctx.lineTo(castleX + 78, 412); ctx.lineTo(castleX + 60, 452);
+      ctx.stroke();
+
+      // Kale zirvenin tam üstüne sağlamca oturur (havada durma illüzyonu yok)
+      drawCastleSilhouette(castleX, 345, 0.95);
+
+      // Ön plandaki paralaks çatlayan kızıl kaya duvarları
       ctx.fillStyle = '#290a10';
       for (let i = 0; i < 14; i++) {
         const rx = i * 210 - (camX * 0.25) % 210;
-        ctx.beginPath(); ctx.moveTo(rx, 455); ctx.lineTo(rx + 45, 190 + (i % 3) * 30); ctx.lineTo(rx + 150, 220); ctx.lineTo(rx + 195, 455); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(rx, 455); ctx.lineTo(rx + 45, 290 + (i % 3) * 26); ctx.lineTo(rx + 150, 315); ctx.lineTo(rx + 195, 455); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = 'rgba(255, 120, 60, 0.45)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(rx + 75, 250); ctx.lineTo(rx + 90, 310); ctx.lineTo(rx + 72, 375); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(rx + 75, 330); ctx.lineTo(rx + 90, 380); ctx.lineTo(rx + 72, 435); ctx.stroke();
       }
     } else {
       ctx.fillStyle = 'rgba(220, 245, 255, 0.9)';
@@ -2093,9 +2138,8 @@
         ctx.fillStyle = `rgba(180, 235, 255, ${0.32 - r * 0.04})`;
         ctx.fillRect((720 - camX * 0.03) - ww / 2, wy, ww, 4);
       }
+      drawCastleSilhouette(780 - camX * 0.06, 360, 0.95);
     }
-
-    drawCastleSilhouette(780 - camX * 0.06, 360, 0.95);
 
     ctx.save(); ctx.translate(-Math.round(camX), 0);
 
@@ -2144,16 +2188,16 @@
     if (isC) updateAndDrawPetals(dt, '#ff8e42', 0.85, 1.7, true);
     else updateAndDrawPetals(dt, '#9be8ff', 0.65, 0.7, false);
 
-    // Mavi Geçit'te oynanışı durdurmayan nazik atmosferik söz
+    // Oynanışı durdurmayan nazik atmosferik söz (Kızıl & Mavi tema uyumlu)
     if (gatePath.ambientQuote.active && gatePath.ambientQuote.alpha > 0.02) {
       ctx.save();
       ctx.globalAlpha = gatePath.ambientQuote.alpha;
-      ctx.fillStyle = 'rgba(7, 17, 36, 0.78)';
-      ctx.strokeStyle = 'rgba(92, 225, 230, 0.45)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.roundRect(W / 2 - 295, 108, 590, 42, 10); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#dff8ff';
-      ctx.font = 'italic 15px Georgia, serif';
+      ctx.fillStyle = isC ? 'rgba(38, 8, 16, 0.84)' : 'rgba(7, 17, 36, 0.78)';
+      ctx.strokeStyle = isC ? 'rgba(245, 185, 66, 0.65)' : 'rgba(92, 225, 230, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(W / 2 - 320, 108, 640, 42, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isC ? '#ffe8cc' : '#dff8ff';
+      ctx.font = 'italic 14.5px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillText(gatePath.ambientQuote.text, W / 2, 134);
       ctx.restore();
@@ -2178,14 +2222,21 @@
     if (gatePath.defeated) drawDefeatOverlay('Ritmin Bozuldu', 'Geçidin temposunu yeniden yakala.');
   }
 
-  // --- STAGE 2C: KALENİN DIŞ AVLUSU ---
+  // --- STAGE 2C: KALENİN DIŞ AVLUSU (GENİŞLETİLMİŞ 6 DALGALI 3 ELİT ASKER MÜCADELESİ) ---
   const courtyard = {
     phase: 'INTRO_DIALOG', dialogIdx: 0, groundY: 448,
-    hero: { x: 210, y: 448, vx: 0, vy: 0, facing: 1, grounded: true, jumpBuffer: 0, runPhase: 0, invuln: 0 },
+    rhythmHP: 100, maxRhythmHP: 100, defeated: false, shakeTimer: 0,
+    hero: { x: 210, y: 448, vx: 0, vy: 0, facing: 1, grounded: true, jumpBuffer: 0, runPhase: 0, invuln: 0, wobbleTimer: 0 },
     mentor: { x: 120, y: 448, flourish: 0 },
-    elites: [{ x: 700, stagger: 0 }, { x: 775, stagger: 0 }, { x: 850, stagger: 0 }],
-    waves: [], waveCount: 0, waveTimer: 0, rescueTimer: 0, goldRingRadius: 0,
-    bannerText: '', bannerTimer: 0
+    elites: [
+      { x: 700, stagger: 0, telegraph: 0 },
+      { x: 775, stagger: 0, telegraph: 0 },
+      { x: 850, stagger: 0, telegraph: 0 }
+    ],
+    waves: [], pendingShots: [], currentWave: 0, waveTimer: 0,
+    rescueTimer: 0, goldRingRadius: 0,
+    bannerText: '', bannerTimer: 0,
+    floatingTexts: []
   };
 
   function getCourtyardIntroLines() {
@@ -2203,14 +2254,19 @@
     { speaker: 'Eski Öğretmen', text: 'Sana demiştim evlat; vuruşlara değil, boşluğa bak. Sırtını bana yaslamaktan çekinme. Şimdi kale kapısına yürüyelim.', minHold: 2.0 }
   ];
 
-  function resetCourtyard() {
+  function resetCourtyard(skipIntro = false) {
     audio.stopAllMusic(); audio.startLoop('courtyard'); resetDialogTimer();
-    courtyard.phase = 'INTRO_DIALOG'; courtyard.dialogIdx = 0;
-    Object.assign(courtyard.hero, { x: 220, y: courtyard.groundY, vx: 0, vy: 0, facing: 1, grounded: true, jumpBuffer: 0, runPhase: 0, invuln: 0 });
+    courtyard.phase = skipIntro ? 'DODGE' : 'INTRO_DIALOG';
+    courtyard.dialogIdx = 0;
+    courtyard.rhythmHP = 100; courtyard.defeated = false; courtyard.shakeTimer = 0;
+    Object.assign(courtyard.hero, { x: 220, y: courtyard.groundY, vx: 0, vy: 0, facing: 1, grounded: true, jumpBuffer: 0, runPhase: 0, invuln: 0, wobbleTimer: 0 });
     courtyard.mentor = { x: 125, y: courtyard.groundY, flourish: 0 };
-    courtyard.elites = [{ x: 700, stagger: 0 }, { x: 775, stagger: 0 }, { x: 850, stagger: 0 }];
-    courtyard.waves = []; courtyard.waveCount = 0; courtyard.waveTimer = 0.6;
-    courtyard.rescueTimer = 0; courtyard.goldRingRadius = 0; courtyard.bannerText = ''; courtyard.bannerTimer = 0;
+    courtyard.elites = [{ x: 700, stagger: 0, telegraph: 0 }, { x: 775, stagger: 0, telegraph: 0 }, { x: 850, stagger: 0, telegraph: 0 }];
+    courtyard.waves = []; courtyard.pendingShots = []; courtyard.currentWave = 0; courtyard.waveTimer = 0.8;
+    courtyard.rescueTimer = 0; courtyard.goldRingRadius = 0;
+    courtyard.bannerText = skipIntro ? 'ELİT ASKERLERİN RİTİM DALGALARINDAN ZIPLA!' : '';
+    courtyard.bannerTimer = skipIntro ? 2.0 : 0;
+    courtyard.floatingTexts = [];
     updateTouchUI();
   }
 
@@ -2239,46 +2295,121 @@
     }
   }
 
+  function queueCourtyardWave(waveNum) {
+    // Her dalga için telegraf + atış zamanlaması
+    if (waveNum === 1) {
+      courtyard.pendingShots.push({ delay: 0.42, soldier: 0, speed: 325, h: 38, isMega: false });
+      courtyard.waveTimer = 2.3;
+    } else if (waveNum === 2) {
+      courtyard.pendingShots.push({ delay: 0.40, soldier: 1, speed: 395, h: 38, isMega: false });
+      courtyard.waveTimer = 2.3;
+    } else if (waveNum === 3) {
+      courtyard.pendingShots.push({ delay: 0.42, soldier: 0, speed: 350, h: 38, isMega: false });
+      courtyard.pendingShots.push({ delay: 1.05, soldier: 2, speed: 350, h: 38, isMega: false });
+      courtyard.waveTimer = 3.0;
+    } else if (waveNum === 4) {
+      courtyard.pendingShots.push({ delay: 0.40, soldier: 1, speed: 445, h: 38, isMega: false });
+      courtyard.pendingShots.push({ delay: 1.12, soldier: 0, speed: 330, h: 38, isMega: false });
+      courtyard.waveTimer = 3.1;
+    } else if (waveNum === 5) {
+      courtyard.pendingShots.push({ delay: 0.42, soldier: 0, speed: 355, h: 38, isMega: false });
+      courtyard.pendingShots.push({ delay: 1.04, soldier: 1, speed: 355, h: 38, isMega: false });
+      courtyard.pendingShots.push({ delay: 1.66, soldier: 2, speed: 355, h: 38, isMega: false });
+      courtyard.waveTimer = 3.6;
+    } else if (waveNum === 6) {
+      courtyard.bannerText = 'ÜÇLÜ RİTİM DALGASI!';
+      courtyard.bannerTimer = 2.4;
+      courtyard.elites.forEach(e => e.telegraph = 1.0);
+      audio.playSFX('chime');
+      courtyard.pendingShots.push({ delay: 0.72, soldier: -1, speed: 320, h: 132, isMega: true });
+      courtyard.waveTimer = 99;
+    }
+  }
+
   function updateCourtyard(dt) {
     if (courtyard.bannerTimer > 0) courtyard.bannerTimer -= dt;
+    if (courtyard.shakeTimer > 0) courtyard.shakeTimer = Math.max(0, courtyard.shakeTimer - dt);
+    for (let i = courtyard.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = courtyard.floatingTexts[i]; ft.timer -= dt; ft.y -= 28 * dt;
+      if (ft.timer <= 0) courtyard.floatingTexts.splice(i, 1);
+    }
+    for (const e of courtyard.elites) {
+      if (e.telegraph > 0) e.telegraph = Math.max(0, e.telegraph - dt * 2.2);
+    }
+    if (courtyard.defeated) return;
 
     if (courtyard.phase === 'DODGE') {
       const h = courtyard.hero;
       const left = keys.ArrowLeft || keys.KeyA || touchState.left;
       const right = keys.ArrowRight || keys.KeyD || touchState.right;
-      if (left) { h.vx = -260; h.facing = -1; } else if (right) { h.vx = 260; h.facing = 1; }
-      else { h.vx *= 0.78; if (Math.abs(h.vx) < 8) h.vx = 0; }
+      if (h.wobbleTimer > 0) h.wobbleTimer -= dt;
+      if (h.wobbleTimer <= 0) {
+        if (left) { h.vx = -265; h.facing = -1; } else if (right) { h.vx = 265; h.facing = 1; }
+        else { h.vx *= 0.78; if (Math.abs(h.vx) < 8) h.vx = 0; }
+      } else h.vx *= 0.92;
+
       if (h.jumpBuffer > 0) h.jumpBuffer -= dt;
-      if (h.jumpBuffer > 0 && h.grounded) { h.vy = -590; h.grounded = false; h.jumpBuffer = 0; audio.playSFX('jump'); }
+      if (h.jumpBuffer > 0 && h.grounded) { h.vy = -595; h.grounded = false; h.jumpBuffer = 0; audio.playSFX('jump'); }
       h.vy += 1450 * dt; h.x += h.vx * dt; h.y += h.vy * dt;
       h.x = Math.max(90, Math.min(540, h.x));
       if (h.y >= courtyard.groundY) { h.y = courtyard.groundY; h.vy = 0; h.grounded = true; }
       if (Math.abs(h.vx) > 20 && h.grounded) h.runPhase += dt * 13;
       if (h.invuln > 0) h.invuln -= dt;
 
+      // 6 dalgalı zamanlayıcı
       courtyard.waveTimer -= dt;
-      if (courtyard.waveTimer <= 0 && courtyard.waveCount < 3) {
-        courtyard.waveCount++;
-        if (courtyard.waveCount <= 2) {
-          courtyard.waves.push({ x: 680, y: courtyard.groundY - 22, h: 36, speed: 340, isDouble: false });
-          audio.playSFX('shockwave'); courtyard.waveTimer = 2.0;
-        } else {
-          courtyard.waves.push({ x: 680, y: courtyard.groundY - 60, h: 120, speed: 310, isDouble: true });
-          audio.playSFX('door_blast'); courtyard.waveTimer = 99;
+      if (courtyard.waveTimer <= 0 && courtyard.currentWave < 6) {
+        courtyard.currentWave++;
+        queueCourtyardWave(courtyard.currentWave);
+      }
+
+      // Bekleyen atışları telegraf et ve fırlat
+      for (let i = courtyard.pendingShots.length - 1; i >= 0; i--) {
+        const ps = courtyard.pendingShots[i];
+        if (!ps.telegraphed && ps.delay <= 0.42) {
+          ps.telegraphed = true;
+          if (ps.soldier >= 0 && courtyard.elites[ps.soldier]) {
+            courtyard.elites[ps.soldier].telegraph = 1.0;
+            audio.playHyoshigi(audio.now() + 0.01, 0.25);
+          }
+        }
+        ps.delay -= dt;
+        if (ps.delay <= 0) {
+          const sx = ps.soldier >= 0 ? courtyard.elites[ps.soldier].x - 20 : 680;
+          courtyard.waves.push({
+            x: sx,
+            y: ps.isMega ? courtyard.groundY - 66 : courtyard.groundY - 22,
+            h: ps.h,
+            speed: ps.speed,
+            isMega: ps.isMega
+          });
+          audio.playSFX(ps.isMega ? 'door_blast' : 'shockwave');
+          courtyard.pendingShots.splice(i, 1);
         }
       }
 
       for (let i = courtyard.waves.length - 1; i >= 0; i--) {
         const w = courtyard.waves[i];
         w.x -= w.speed * dt;
-        if (w.isDouble && w.x <= h.x + 110) {
+        // 6. Dalga: Durdurulamaz dev dalga yaklaşırken Eski Öğretmen öne fırlar!
+        if (w.isMega && w.x <= h.x + 115) {
           courtyard.phase = 'RESCUE'; courtyard.rescueTimer = 0; courtyard.goldRingRadius = 10;
-          courtyard.mentor.flourish = 1.0; courtyard.waves = [];
-          courtyard.bannerText = 'BOŞLUĞU GÖR!'; courtyard.bannerTimer = 2.0;
+          courtyard.mentor.flourish = 1.0; courtyard.waves = []; courtyard.pendingShots = [];
+          courtyard.bannerText = 'BOŞLUĞU GÖR!'; courtyard.bannerTimer = 2.2;
           audio.playSFX('duet_flourish'); updateTouchUI(); return;
         }
-        if (!w.isDouble && h.invuln <= 0 && Math.abs(h.x - w.x) < 22 && h.y > courtyard.groundY - 38) {
-          h.invuln = 0.8; h.vx = -220; h.vy = -220; audio.playSFX('rhythm_clash');
+        // Normal dalga çarpışması (-25 RİTİM)
+        if (!w.isMega && h.invuln <= 0 && Math.abs(h.x - w.x) < 22 && h.y > courtyard.groundY - 40) {
+          courtyard.rhythmHP = Math.max(0, courtyard.rhythmHP - 25);
+          h.invuln = 1.1; h.wobbleTimer = 0.28; h.vx = -225; h.vy = -230;
+          courtyard.shakeTimer = 0.22;
+          audio.playSFX('rhythm_clash');
+          courtyard.floatingTexts.push({ text: '-25 RİTİM', x: h.x, y: h.y - 72, color: '#ff5c6c', timer: 1.0 });
+          if (courtyard.rhythmHP <= 0) {
+            courtyard.defeated = true; h.vx = 0;
+            audio.fadeOutMusic(0.45);
+            return;
+          }
         }
         if (w.x < -60) courtyard.waves.splice(i, 1);
       }
@@ -2298,6 +2429,10 @@
   }
 
   function renderCourtyard() {
+    const shakeX = courtyard.shakeTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
+    const shakeY = courtyard.shakeTimer > 0 ? (Math.random() - 0.5) * 8 : 0;
+    ctx.save(); ctx.translate(Math.round(shakeX), Math.round(shakeY));
+
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, '#090714'); sky.addColorStop(0.65, '#1d1124'); sky.addColorStop(1, '#301422');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
@@ -2328,17 +2463,36 @@
 
     for (const w of courtyard.waves) {
       ctx.save();
-      ctx.fillStyle = w.isDouble ? 'rgba(255, 50, 75, 0.78)' : 'rgba(255, 85, 95, 0.85)';
-      ctx.shadowColor = '#ff384c'; ctx.shadowBlur = 16;
-      ctx.beginPath(); ctx.roundRect(w.x - 10, w.y - w.h / 2, 20, w.h, 8); ctx.fill();
+      ctx.fillStyle = w.isMega ? 'rgba(255, 42, 70, 0.85)' : 'rgba(255, 85, 95, 0.88)';
+      ctx.shadowColor = '#ff384c'; ctx.shadowBlur = w.isMega ? 22 : 16;
+      ctx.beginPath(); ctx.roundRect(w.x - (w.isMega ? 16 : 10), w.y - w.h / 2, w.isMega ? 32 : 20, w.h, 8); ctx.fill();
       ctx.restore();
     }
 
     const h = courtyard.hero;
-    let hPose = !h.grounded ? 'jump' : (Math.abs(h.vx) > 20 ? 'run' : 'idle');
-    drawHero(h.x, h.y, { facing: h.facing, pose: hPose, runPhase: h.runPhase });
+    let hPose = courtyard.defeated ? 'kneel' : (h.wobbleTimer > 0 ? 'wobble' : (!h.grounded ? 'jump' : (Math.abs(h.vx) > 20 ? 'run' : 'idle')));
+    drawHero(h.x, h.y, { facing: h.facing, pose: hPose, runPhase: h.runPhase, flash: h.invuln > 0 && !courtyard.defeated });
     drawMentor(courtyard.mentor.x, courtyard.mentor.y, { facing: 1, flourish: courtyard.mentor.flourish });
-    for (const e of courtyard.elites) { if (e.x < W + 70) drawEliteSoldier(e.x, courtyard.groundY, { stagger: e.stagger }); }
+    for (const e of courtyard.elites) { if (e.x < W + 70) drawEliteSoldier(e.x, courtyard.groundY, { stagger: e.stagger, telegraph: e.telegraph }); }
+
+    for (const ft of courtyard.floatingTexts) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, ft.timer * 1.4); ctx.fillStyle = ft.color;
+      ctx.font = 'bold 16px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
+    }
+
+    // Dış Avlu Mücadele HUD (Ritim Barı + Dalga X / 6)
+    if (courtyard.phase === 'DODGE' || courtyard.phase === 'RESCUE') {
+      ctx.fillStyle = 'rgba(10, 8, 18, 0.84)'; ctx.strokeStyle = 'rgba(245, 185, 66, 0.38)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(18, 16, 290, 68, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f5b942'; ctx.font = 'bold 12px "Segoe UI", sans-serif'; ctx.fillText('DIŞ AVLU — RİTİM BARI', 32, 35);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.fillText(`Dalga ${Math.max(1, courtyard.currentWave)} / 6`, 294, 35); ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(32, 44, 262, 12);
+      const hpR = courtyard.rhythmHP / courtyard.maxRhythmHP;
+      ctx.fillStyle = hpR > 0.5 ? '#5ce1e6' : (hpR > 0.25 ? '#f5b942' : '#ff4d5e');
+      ctx.fillRect(32, 44, Math.round(262 * hpR), 12);
+      ctx.fillStyle = '#cfc6dc'; ctx.font = '11px "Segoe UI", sans-serif';
+      ctx.fillText(`${courtyard.rhythmHP} / ${courtyard.maxRhythmHP}`, 32, 72);
+    }
 
     if (courtyard.bannerTimer > 0) {
       ctx.save();
@@ -2355,6 +2509,9 @@
       const line = courtyardOutroLines[courtyard.dialogIdx];
       if (line) drawDialogueBox(line.speaker, line.text, line.minHold);
     }
+    ctx.restore();
+
+    if (courtyard.defeated) drawDefeatOverlay('Ritmin Bozuldu', 'Elit askerlerin temposunu yeniden yakala.');
   }
 
   /* =========================================================================
@@ -2960,8 +3117,8 @@
       GATE_OUTRO: 'nav-ch3',
       DUEL_INTRO: 'nav-ch4',
       DUEL: 'nav-ch4',
-      BETRAYAL: 'nav-ch4',
-      ENDING: 'nav-ch4'
+      BETRAYAL: 'nav-final',
+      ENDING: 'nav-final'
     };
     document.querySelectorAll('.scene-nav .btn-chip').forEach(b => {
       if (b.id !== 'btn-mute') b.classList.remove('active');
