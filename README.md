@@ -55,3 +55,14 @@ Dağların arasındaki küçük bir dojoda ritim geleneğiyle yetişen genç bir
 * **v1.2.0:** **Bölüm 3 (Kale Kapısı — Maskeli Bekçi)** mini-boss düellosu, 108 BPM tören müziği, aşamalı maske çatlaması ve İkili Paslaşma mekaniği eklendi.
 * **v1.1.0:** **Prolog** (Gün Batımı Dojosu eğitimi, 96 BPM mini ritim ısınması, 3. Komutan baskını ve Gece Sahnesi) eklendi.
 * **v1.0.1:** İlk oynanabilir prototip — Orman & Köy platformer bölümü, Ritim Barı, Büyük Salon düellosu ve `WASD` + Ok tuşları desteği.
+
+## Hackathon & Tasarım Ekibi (Emeği Geçenler)
+* **[Emirhan Kavgacı](https://github.com/emirhankavgaci)** — Oyun Programlama, Sistem & Sahne Tasarımı, HTML5 Prototip Uygulaması
+* **[Emre Onur (@SlyDragon01)](https://github.com/SlyDragon01)** — Orijinal Hikâye Fikri ve Anlatı Tasarımı
+* **Perim Melisa Savaşoğlu** — Dünya Kurulumu & Karakter Geliştirme
+* **Senem Berfin Şahin** — Pazar & Rakip Araştırması
+* **Burak Şen** — Unity Geçişi & Teknik Planlama
+* **Ahmet Can** — Kullanıcı Deneyimi & Oyuncu Akışı
+* **Merve Barışık** — Oynanış Testi & Kalite Güvence
+* **Özlem Göksun** — Ürün Konumlandırma & Sunum Desteği
+> *Not: Prototip kodu, prosedürel görsel/ses üretimi ve metin düzenleme aşamalarında üretken yapay zekâ araçlarından destek alınmıştır.*
